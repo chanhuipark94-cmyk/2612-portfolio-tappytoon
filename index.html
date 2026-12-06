@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>박찬희 · Braze CRM · Global Lifecycle Marketer — for Tappytoon</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#1C1C1C;
+    --panel:rgba(255,255,255,.05);
+    --panel-alt:rgba(255,255,255,.08);
+    --panel-solid:#262626;
+    --ink:#FFFFFF;
+    --ink-dim:rgba(255,255,255,.62);
+    --ink-faint:rgba(255,255,255,.4);
+    --line:rgba(255,255,255,.1);
+    --line-soft:rgba(255,255,255,.06);
+    --accent:#A8C5DA;      /* dashboard blue */
+    --accent-2:#BAEDBD;    /* mint */
+    --accent-3:#95A4FC;    /* indigo */
+    --accent-4:#C6C7F8;    /* lavender */
+    --cyan:#B1E3FF;
+    --teal:#A1E3CB;
+    --kpi-1:#E3F5FF;
+    --kpi-2:#E5ECF6;
+    --radius:16px;
+    --side-w:212px;
+    --rail-w:280px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;scroll-padding-top:72px;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Inter','Pretendard Variable','Pretendard','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,sans-serif;
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .mono,.disp{font-family:inherit;}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent-3);outline-offset:3px;}
+  b{color:var(--ink);}
+
+  /* ---------- app shell ---------- */
+  .side{
+    position:fixed;inset:0 auto 0 0;width:var(--side-w);
+    border-right:1px solid var(--line);padding:20px 16px;overflow-y:auto;z-index:20;background:var(--bg);
+  }
+  .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 22px;}
+  .brand .av{width:24px;height:24px;border-radius:50%;background:var(--kpi-1);color:#1C1C1C;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+  .brand .nm{font-weight:600;font-size:14px;}
+  .nav-group{margin-bottom:18px;}
+  .nav-cap{font-size:13px;color:var(--ink-faint);padding:4px 12px 6px;}
+  .nav a{
+    display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;
+    color:var(--ink);font-size:13.5px;line-height:1.45;position:relative;
+  }
+  .nav a::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ink-faint);flex:none;}
+  .nav a:hover{background:var(--panel);text-decoration:none;}
+  .nav a.active{background:var(--panel-alt);}
+  .nav a.active::after{content:'';position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--ink);}
+  .nav a.active::before{background:var(--ink);}
+
+  .rail{
+    position:fixed;inset:0 0 0 auto;width:var(--rail-w);
+    border-left:1px solid var(--line);padding:20px;overflow-y:auto;z-index:20;background:var(--bg);
+  }
+  .rail h5{font-size:14px;font-weight:600;margin:0 0 10px;padding:4px;}
+  .rail-list{list-style:none;margin:0 0 24px;padding:0;}
+  .rail-list li{display:flex;gap:8px;padding:8px 4px;border-radius:8px;}
+  .rail-list .ic{width:24px;height:24px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:#1C1C1C;font-weight:700;}
+  .ic.c1{background:var(--kpi-1);} .ic.c2{background:var(--kpi-2);} .ic.c3{background:var(--accent-2);} .ic.c4{background:var(--accent-4);}
+  .rail-list .t{font-size:13.5px;line-height:1.4;}
+  .rail-list .s{font-size:12px;color:var(--ink-faint);margin-top:2px;}
+  .rail-list a{color:inherit;}
+  .acts li{position:relative;}
+  .acts li:not(:last-child)::after{content:'';position:absolute;left:15.5px;top:36px;bottom:-4px;width:1px;background:var(--line);}
+  .acts .ic{border-radius:50%;}
+
+  .main{margin-left:var(--side-w);margin-right:var(--rail-w);min-height:100vh;}
+  .topbar{
+    position:sticky;top:0;z-index:15;height:68px;padding:0 28px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    background:rgba(28,28,28,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .crumb{font-size:14px;color:var(--ink-faint);display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden;}
+  .crumb b{font-weight:400;}
+  .top-links{display:flex;gap:8px;flex-wrap:nowrap;}
+  .top-links a{font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);
+    padding:5px 12px;border-radius:8px;white-space:nowrap;}
+  .top-links a:hover{background:var(--panel-alt);text-decoration:none;}
+
+  @media (max-width:1280px){ .rail{display:none;} .main{margin-right:0;} }
+  @media (max-width:900px){
+    .side{display:none;} .main{margin-left:0;}
+    .top-links a.opt{display:none;}
+  }
+
+  /* ---------- containers ---------- */
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px;}
+  section{border-bottom:none;}
+  section.wrap{padding:28px 28px 8px;}
+  @media (max-width:760px){section.wrap,.wrap{padding-left:16px;padding-right:16px;}}
+
+  /* ---------- Hero ---------- */
+  .hero{padding-top:28px;padding-bottom:8px;}
+  .hero-card{background:var(--panel);border-radius:var(--radius);padding:28px;}
+  .eyebrow{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 4px rgba(186,237,189,.15);}
+  h1.title{font-weight:600;font-size:clamp(28px,3.6vw,40px);line-height:1.25;margin:0 0 18px;letter-spacing:-.01em;}
+  .lede-lead{font-size:clamp(17px,2vw,20px);color:var(--ink);font-weight:500;max-width:760px;margin:0 0 14px;line-height:1.5;}
+  .lede-sub{font-size:14px;color:var(--ink-dim);max-width:760px;margin:0 0 12px;line-height:1.75;}
+  .lede-sub:last-of-type{margin-bottom:22px;}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px;}
+  .chip{font-size:12px;color:var(--ink-dim);background:var(--panel);border-radius:8px;padding:5px 10px;}
+  .chip.now{background:rgba(186,237,189,.14);color:var(--accent-2);}
+  .hero-links{display:flex;gap:18px;font-size:13.5px;flex-wrap:wrap;}
+
+  .special-card{margin:22px 0 0;padding:24px;border-radius:var(--radius);background:var(--panel);border:none;}
+  .special-tag,.case-tag{
+    display:inline-block;font-size:12px;font-weight:600;color:#1C1C1C;background:var(--kpi-1);
+    padding:3px 10px;border-radius:8px;margin-bottom:12px;letter-spacing:0;
+  }
+  .special-card h3{font-size:18px;font-weight:600;margin:0 0 10px;line-height:1.4;}
+  .special-card p{font-size:13.5px;color:var(--ink-dim);margin:0 0 12px;max-width:820px;}
+
+  /* ---------- Key metric cards (dashboard KPI style) ---------- */
+  .km-label,.sec-label-row{font-size:14px;font-weight:600;color:var(--ink);margin:28px 0 14px;text-transform:none;letter-spacing:0;}
+  .swatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .swatch{border-radius:var(--radius);padding:20px 22px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;color:#1C1C1C;border:none;}
+  .swatch:nth-child(4n+1),.swatch:nth-child(4n+4){background:var(--kpi-1);}
+  .swatch:nth-child(4n+2),.swatch:nth-child(4n+3){background:var(--kpi-2);}
+  .swatch.s-3,.swatch.s-6,.swatch.s-8{color:#1C1C1C;border:none;}
+  .s-top{display:flex;justify-content:space-between;align-items:center;}
+  .s-idx{font-size:13px;font-weight:600;opacity:1;}
+  .s-val{font-weight:600;font-size:20px;margin-top:10px;line-height:1.25;}
+  .s-desc{font-size:12px;margin-top:8px;line-height:1.5;opacity:.75;}
+  @media (max-width:1100px){.swatch-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:480px){.swatch-grid{grid-template-columns:1fr;}}
+
+  /* ---------- Section heads ---------- */
+  .sec-head{margin-bottom:18px;}
+  .sec-label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-faint);margin-bottom:6px;}
+  .sec-label::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent-3);}
+  .sec-title{font-size:clamp(18px,2.2vw,22px);font-weight:600;margin:0 0 8px;color:var(--ink);}
+  .sec-sub{color:var(--ink-dim);font-size:13.5px;max-width:820px;margin:0;}
+  .now-badge{display:inline-block;font-size:11px;font-weight:600;color:#1C1C1C;background:var(--accent-2);padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle;}
+
+  /* ---------- KPI grid (secondary) ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px;}
+  .kpi{background:var(--panel);border-radius:var(--radius);padding:20px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;}
+  .kpi .num{font-size:24px;font-weight:600;color:var(--ink);line-height:1.15;}
+  .kpi .num small{font-size:13px;color:var(--ink-faint);font-weight:500;margin-left:4px;}
+  .kpi .label{font-size:13px;color:var(--ink);margin-top:10px;}
+  .kpi .ctx{font-size:12px;color:var(--ink-faint);margin-top:4px;}
+  .kpi:nth-child(4n+1) .num{color:var(--cyan);}
+  .kpi:nth-child(4n+2) .num{color:var(--accent-2);}
+  .kpi:nth-child(4n+3) .num{color:var(--accent-4);}
+  .kpi:nth-child(4n+4) .num{color:var(--teal);}
+  @media (max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.kpi-grid{grid-template-columns:1fr;}}
+
+  /* ---------- Case cards ---------- */
+  .case{background:var(--panel);border:none;border-radius:var(--radius);padding:24px;margin-bottom:16px;}
+  .case-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:10px;}
+  .case h3{font-size:17px;margin:0 0 6px;font-weight:600;line-height:1.4;}
+  .case .case-sub{color:var(--ink-dim);font-size:13px;}
+  .case-body{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px;}
+  .case-col{background:var(--panel);border-radius:12px;padding:16px;}
+  .case-col .col-label{font-size:12px;font-weight:600;color:var(--ink-faint);margin-bottom:8px;text-transform:none;letter-spacing:0;}
+  .case-col p{font-size:13px;color:var(--ink);margin:0;line-height:1.7;}
+  .impact-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:0;border-top:none;}
+  .impact-stat{background:var(--kpi-2);border:none;border-radius:12px;padding:12px 16px;min-width:150px;color:#1C1C1C;}
+  .impact-stat:nth-child(odd){background:var(--kpi-1);}
+  .impact-stat .v{color:#1C1C1C;font-weight:600;font-size:17px;}
+  .impact-stat .l{font-size:12px;color:rgba(28,28,28,.6);margin-top:2px;}
+  .impact-stat.tbd{background:transparent;border:1px dashed var(--line);color:var(--ink-faint);}
+  .impact-stat.tbd .v{color:var(--ink-dim);}
+  .impact-stat.tbd .l{color:var(--ink-faint);}
+  @media (max-width:900px){.case-body{grid-template-columns:1fr;}}
+
+  .feat-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;}
+  .feat-chip{font-size:12px;color:var(--ink-dim);background:var(--panel-alt);border:none;padding:4px 10px;border-radius:8px;font-weight:500;letter-spacing:0;}
+
+  /* ---------- image frames ---------- */
+  .shot-frame{position:relative;aspect-ratio:16/9;border:1px dashed var(--line);border-radius:12px;
+    background:var(--panel);margin:14px 0 4px;overflow:hidden;}
+  .shot-frame .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;}
+  .shot-frame .placeholder .icon{font-size:20px;opacity:.5;}
+  .shot-frame .placeholder .cap{font-size:12px;color:var(--ink-faint);}
+  .shot-frame .placeholder .fn{color:var(--accent);}
+  .shot-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .shot-frame.shot-auto{aspect-ratio:var(--shot-ratio,16/9);height:auto;}
+  .shot-frame.shot-auto img{position:static;width:100%;height:100%;object-fit:contain;}
+
+  /* ---------- growth / pm / collab / ev ---------- */
+  .growth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;}
+  .growth-card{background:var(--panel);border:none;border-radius:var(--radius);padding:20px;}
+  .growth-card .v{font-size:20px;color:var(--cyan);font-weight:600;}
+  .growth-card .t{font-size:13.5px;margin-top:8px;}
+  .growth-card .d{font-size:12.5px;color:var(--ink-dim);margin-top:6px;}
+  @media (max-width:900px){.growth-grid{grid-template-columns:1fr;}}
+
+  .pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .pm-card{background:var(--panel);border:none;border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;}
+  .pm-card .pm-role{font-size:12px;color:var(--accent-3);margin-bottom:8px;letter-spacing:0;}
+  .pm-card h3{font-size:16px;font-weight:600;margin:0 0 8px;line-height:1.4;}
+  .pm-card p{font-size:13px;color:var(--ink-dim);margin:0;line-height:1.7;}
+  .pm-card .shot-frame{margin:0 0 14px;}
+  .pm-note{font-size:13px;color:var(--ink-dim);margin-top:16px;padding:16px 20px;background:var(--panel);border-radius:12px;border:none;line-height:1.75;}
+  @media (max-width:900px){.pm-grid{grid-template-columns:1fr;}}
+
+  .collab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .collab-card{border:none;border-radius:var(--radius);padding:20px;background:var(--panel);}
+  .collab-card .mark{color:var(--accent-2);font-size:12px;font-weight:600;margin-bottom:8px;}
+  .collab-card p{margin:0;font-size:13.5px;color:var(--ink);}
+  .collab-note{font-size:12px;color:var(--ink-faint);margin-top:16px;}
+  @media (max-width:900px){.collab-grid{grid-template-columns:1fr;}}
+
+  .ev-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px;}
+  .ev-item{background:var(--panel);border:none;border-radius:var(--radius);padding:16px 16px 20px;display:flex;flex-direction:column;}
+  .ev-item .shot-frame{margin:0 0 14px;}
+  .ev-item .ev-label{font-size:12px;color:var(--accent-3);margin-bottom:6px;}
+  .ev-item h4{font-size:15px;font-weight:600;margin:0 0 6px;line-height:1.45;}
+  .ev-item p{margin:0;font-size:13px;color:var(--ink-dim);line-height:1.7;}
+  @media (max-width:900px){.ev-grid{grid-template-columns:1fr;}}
+
+  /* ---------- matrix ---------- */
+  .matrix-wrap{background:var(--panel);border-radius:var(--radius);padding:8px 20px 12px;overflow-x:auto;margin-top:16px;}
+  .matrix{width:100%;min-width:720px;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+  .matrix col.c-feat{width:15%;} .matrix col.c-use{width:35%;} .matrix col.c-camp{width:25%;} .matrix col.c-result{width:25%;}
+  .matrix th,.matrix td{border:none;border-bottom:1px solid var(--line);padding:12px 10px;text-align:left;vertical-align:top;}
+  .matrix th{background:transparent;color:var(--ink-faint);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;}
+  .matrix td{color:var(--ink);background:transparent;}
+  .matrix tr:last-child td{border-bottom:none;}
+  .matrix td.feat{font-weight:600;color:var(--accent-4);white-space:normal;}
+  .matrix td.result{color:var(--accent-2);}
+
+  /* ---------- recognition / timeline / skills ---------- */
+  .ext-grid{display:grid;grid-template-columns:1fr;gap:0;background:var(--panel);border-radius:var(--radius);padding:4px 20px;}
+  .ext-item{border:none;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;background:transparent;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;}
+  .ext-item:last-child{border-bottom:none;}
+  .ext-item .t{font-size:14px;font-weight:500;}
+  .ext-item .d{font-size:12.5px;color:var(--ink-dim);margin-top:2px;}
+  .ext-item .link{font-size:12px;white-space:nowrap;background:var(--panel-alt);padding:5px 10px;border-radius:8px;color:var(--ink);}
+
+  .tl{border-left:none;margin:0;background:var(--panel);border-radius:var(--radius);padding:20px;}
+  .tl-item{position:relative;padding:0 0 26px 36px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{content:'';position:absolute;left:4px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--kpi-2);}
+  .tl-item:first-child::before{background:var(--accent-2);box-shadow:0 0 0 4px rgba(186,237,189,.15);}
+  .tl-item:not(:last-child)::after{content:'';position:absolute;left:9.5px;top:22px;bottom:4px;width:1px;background:var(--line);}
+  .tl-item .period{font-size:12px;color:var(--ink-faint);margin-bottom:2px;}
+  .tl-item .org{font-size:16px;font-weight:600;}
+  .tl-item .role{color:var(--ink-dim);font-size:13px;margin-bottom:6px;}
+  .tl-item ul{margin:6px 0 0;padding-left:18px;}
+  .tl-item li{font-size:13px;color:var(--ink-dim);margin-bottom:3px;}
+
+  .skill-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .skill{font-size:13px;color:var(--ink);border:none;padding:7px 12px;border-radius:8px;background:var(--panel);}
+
+  footer{padding:48px 0 60px;text-align:center;}
+  footer .name{font-size:18px;font-weight:600;}
+  footer .contact{color:var(--ink-dim);font-size:13px;margin-top:8px;}
+  footer .fine{color:var(--ink-faint);font-size:12px;margin-top:20px;}
+  /* ===== palette from reference chart ===== */
+  :root{
+    --bg:#2B2B2B; --panel:#363636; --panel-alt:#404040; --line:rgba(255,255,255,.09);
+    --c-peri:#A8BCE9; --c-mint:#8DE4D3; --c-gray:#8C8C8C; --c-blue:#66CCFF; --c-lav:#B49BE6; --c-green:#8CDB93;
+    --accent:var(--c-blue); --accent-2:var(--c-green); --accent-3:var(--c-peri); --accent-4:var(--c-lav);
+    --cyan:var(--c-blue); --teal:var(--c-mint); --kpi-1:var(--c-blue); --kpi-2:var(--c-peri);
+  }
+  body{background:var(--bg);}
+  .side,.rail{background:#262626;}
+  .topbar{background:rgba(43,43,43,.88);}
+  .hero-card,.special-card,.case,.kpi,.growth-card,.pm-card,.collab-card,.ev-item,.tl,.ext-grid,.matrix-wrap,.pm-note,.skill{background:var(--panel);}
+  .case-col{background:var(--panel-alt);}
+  h1.title .en{font-size:.5em;color:var(--ink-faint);font-weight:500;margin-left:6px;}
+  .hl{color:var(--c-blue);}
+  .eyebrow .dot{background:var(--c-lav);box-shadow:0 0 0 4px rgba(180,155,230,.2);}
+
+  /* strength cards */
+  .str-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;}
+  .str-card{background:var(--panel-alt);border-radius:14px;padding:20px 20px 16px;position:relative;overflow:hidden;}
+  .str-card::before{content:'';position:absolute;left:0;top:0;right:0;height:4px;}
+  .str-card.k::before{background:var(--c-lav);} .str-card.b::before{background:var(--c-blue);}
+  .str-co{font-weight:600;font-size:15px;}
+  .str-card.k .str-co{color:var(--c-lav);} .str-card.b .str-co{color:var(--c-blue);}
+  .str-role{font-size:12px;color:var(--ink-faint);margin:2px 0 10px;}
+  .str-card ul{margin:0;padding-left:18px;}
+  .str-card li{font-size:13px;color:var(--ink-dim);margin-bottom:6px;line-height:1.6;}
+  .str-card li b{color:var(--ink);font-weight:600;}
+  @media (max-width:900px){.str-grid{grid-template-columns:1fr;}}
+  .now-badge{background:var(--c-lav);}
+  .chip.now{background:rgba(180,155,230,.18);color:var(--c-lav);}
+
+  /* key metric swatches in chart colors */
+  .swatch{color:#1C1C1C!important;}
+  .swatch.c-lav{background:var(--c-lav)!important;} .swatch.c-lav2{background:#CBB9F0!important;}
+  .swatch.c-blue{background:var(--c-blue)!important;} .swatch.c-peri{background:var(--c-peri)!important;}
+  .swatch.c-mint{background:var(--c-mint)!important;} .swatch.c-green{background:var(--c-green)!important;}
+  .swatch.c-gray{background:#B5B5B5!important;}
+  .s-co{font-size:10.5px;font-weight:700;letter-spacing:.06em;opacity:.6;}
+  .ph{border-bottom:2px dashed currentColor;padding:0 2px;opacity:.85;}
+
+  /* company color coding */
+  .sec-label{font-weight:600;}
+  .co-k .sec-label{color:var(--c-lav);} .co-k .sec-label::before{background:var(--c-lav);}
+  .co-b .sec-label{color:var(--c-blue);} .co-b .sec-label::before{background:var(--c-blue);}
+  .co-r .sec-label{color:var(--c-mint);} .co-r .sec-label::before{background:var(--c-mint);}
+  .co-k .case-tag{background:var(--c-lav);} .co-b .case-tag{background:var(--c-blue);} .co-r .case-tag{background:var(--c-mint);}
+  .co-k .kpi .num{color:var(--c-lav)!important;} 
+  .co-k .kpi:nth-child(2) .num{color:#CBB9F0!important;}
+  .co-k .kpi:nth-child(3) .num{color:var(--c-peri)!important;}
+  .co-k .kpi:nth-child(4) .num{color:var(--c-mint)!important;}
+  .co-b .kpi:nth-child(4n+1) .num{color:var(--c-blue);} .co-b .kpi:nth-child(4n+2) .num{color:var(--c-mint);}
+  .co-b .kpi:nth-child(4n+3) .num{color:var(--c-peri);} .co-b .kpi:nth-child(4n+4) .num{color:var(--c-green);}
+  .co-k .impact-stat{background:var(--c-lav);} .co-k .impact-stat:nth-child(even){background:var(--c-peri);}
+  .co-b .impact-stat{background:var(--c-blue);} .co-b .impact-stat:nth-child(even){background:var(--c-mint);}
+  .impact-stat.tbd{background:transparent!important;}
+  .matrix td.feat{color:var(--c-peri);} .matrix td.result{color:var(--c-mint);}
+  .nav-cap.k{color:var(--c-lav);} .nav-cap.b{color:var(--c-blue);} .nav-cap.r{color:var(--c-mint);}
+  .tl-item:first-child::before{background:var(--c-lav);box-shadow:0 0 0 4px rgba(180,155,230,.2);}
+
+  /* AI flow */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .flow-col{background:var(--panel);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+  .flow-h{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+  .dot-c{width:10px;height:10px;border-radius:3px;}
+  .dot-c.c1{background:var(--c-blue);} .dot-c.c2{background:var(--c-lav);} .dot-c.c3{background:var(--c-mint);} .dot-c.c4{background:var(--c-green);}
+  .flow-step{background:var(--panel-alt);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink-dim);line-height:1.55;position:relative;}
+  .flow-step span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:2px;}
+  .flow-step.ai{background:rgba(180,155,230,.16);color:var(--ink);}
+  .flow-step.ai span{color:var(--c-lav);}
+  .flow-step:not(:last-child)::after{content:'↓';position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font-size:11px;color:var(--ink-faint);z-index:1;}
+  @media (max-width:1100px){.flow{grid-template-columns:1fr 1fr;}}
+  @media (max-width:600px){.flow{grid-template-columns:1fr;}}
+
+  /* toggles */
+  details.more{margin-top:12px;}
+  details.more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:600;color:var(--ink);background:var(--panel-alt);padding:7px 14px;border-radius:8px;user-select:none;}
+  details.more>summary::-webkit-details-marker{display:none;}
+  details.more>summary::after{content:'▾';font-size:11px;transition:transform .2s;}
+  details.more[open]>summary::after{transform:rotate(180deg);}
+  details.more>summary:hover{background:#4a4a4a;}
+  details.more[open]>summary .o{display:none;} details.more:not([open])>summary .c{display:none;}
+  .kpi-grid + .case{margin-top:16px;}
+  .stack-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;}
+  .stack-chip{font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;background:var(--panel);color:var(--ink);}
+  .stack-chip.is-main{background:var(--c-lav);color:#1C1C1C;}
+  .stack-plus{color:var(--ink-faint);font-weight:600;}
+  .stack-note{font-size:12px;color:var(--ink-faint);margin-left:6px;}
+  .pipe{display:flex;align-items:stretch;gap:6px;}
+  .pipe-step{flex:1;background:var(--panel);border-radius:14px;padding:14px;min-width:0;}
+  .pipe-step.human{background:rgba(180,155,230,.18);}
+  .pipe-n{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--c-lav);}
+  .pipe-step:not(.human) .pipe-n{color:var(--c-blue);}
+  .pipe-t{font-size:15px;font-weight:600;margin:4px 0 6px;}
+  .pipe-d{font-size:12px;color:var(--ink-dim);line-height:1.55;}
+  .pipe-arrow{display:flex;align-items:center;color:var(--ink-faint);font-size:14px;}
+  @media (max-width:1000px){.pipe{flex-direction:column;}.pipe-arrow{justify-content:center;transform:rotate(90deg);}}
+  .str-grid.three{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:1100px){.str-grid.three{grid-template-columns:1fr;}}
+  .str-card.r::before{background:var(--c-mint);} .str-card.r .str-co{color:var(--c-mint);}
+  .co-j .sec-label{color:var(--c-blue);} .co-j .sec-label::before{background:var(--c-blue);}
+  .fit-table{background:var(--panel);border-radius:var(--radius);padding:6px 20px;}
+  .fit-row{display:grid;grid-template-columns:1.1fr 2.4fr .8fr;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-dim);line-height:1.65;}
+  .fit-row:last-child{border-bottom:none;}
+  .fit-row.head{font-size:12px;color:var(--ink-faint);padding:10px 0;}
+  .fit-k{color:var(--ink);font-weight:600;font-size:13.5px;}
+  .fit-k span{font-weight:400;font-size:11.5px;color:var(--ink-faint);}
+  .fit-l{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+  .fit-l a{font-size:12px;background:var(--panel-alt);color:var(--c-blue);padding:3px 10px;border-radius:7px;}
+  @media (max-width:800px){.fit-row{grid-template-columns:1fr;gap:6px;}.fit-row.head{display:none;}}
+</style>
+</head>
+<body>
+<aside aria-label="섹션 내비게이션" class="side">
+<div class="brand"><span class="av">박</span><span class="nm">Chanhui Park</span></div>
+
+
+
+
+
+<div class="nav-group"><div class="nav-cap">Overview</div><nav class="nav"><a href="#top">Profile</a><a href="#metrics">Key Metrics</a><a href="#fit">For Tappytoon</a></nav></div><div class="nav-group"><div class="nav-cap b">Babitalk · Braze</div><nav class="nav"><a href="#kpi">01 Lifecycle CRM</a><a href="#cases">02 AI/ML × Braze 개인화</a><a href="#matrix">03 Braze 기능 매트릭스</a><a href="#ownership">04 전환·피로도 관리</a><a href="#offer">05 혜택·A/B 실험</a><a href="#product">06 프로덕트 협업</a></nav></div><div class="nav-group"><div class="nav-cap r">Global</div><nav class="nav"><a href="#global">RedKiwi 구독 앱 CRM</a><a href="#k1">카카오 01 유럽 CRM 설계·운영</a><a href="#k3">카카오 02 AI 워크플로 자동화</a><a href="#k2">카카오 03 프로모션·큐레이션</a></nav></div><div class="nav-group"><div class="nav-cap">About</div><nav class="nav"><a href="#collab">일하는 방식</a><a href="#recognition">대외 활동</a><a href="#career">경력</a><a href="#skills">스킬</a></nav></div></aside>
+<div class="main">
+<header class="topbar">
+<div class="crumb">Portfolio <span>/</span> <b id="crumb-now">Profile</b></div>
+<div class="top-links">
+<a href="mailto:chanhuipark94@gmail.com">Email</a>
+<a class="opt" href="tel:010-3175-6481">010-3175-6481</a>
+<a href="https://kr.linkedin.com/in/chanhui-park-074237261" rel="noopener" target="_blank">LinkedIn ↗</a>
+</div>
+</header>
+<div class="wrap hero" id="top">
+<div class="hero-card">
+<div class="eyebrow"><span class="dot"></span>Braze CRM · Global Lifecycle Marketer</div>
+<h1 class="title"><span class="kr">박찬희</span> <span class="en">Chanhui Park</span></h1>
+<p class="lede-lead"><span class="hl">Braze</span>로 앱 유저의 라이프사이클을 설계하고, <span class="hl">다국가 유저</span>에 맞춰 현지화해 온 CRM 마케터입니다.</p>
+<p class="lede-sub">바비톡에서는 Braze의 Canvas·Catalog·Connected Content·Liquid·Webhook·API Triggered를 직접 설계해 연간 약 1,500건의 캠페인과 AI/ML 기반 초개인화 CRM을 운영했습니다. 하얀마인드(RedKiwi)에서는 구독형 앱의 Braze를 처음부터 세팅하고 영미권을 포함한 6개국 이상에 CRM을 현지화했습니다. 지금은 카카오스타일에서 유럽(EN·FR·IT·ES) 고객 대상 CRM을 맡고 있고, 영어·프랑스어로 업무가 가능합니다.</p>
+<div class="str-grid three">
+<div class="str-card b">
+<div class="str-co">Braze 심화 운영 · 바비톡</div>
+<div class="str-role">CRM Team Lead · 2023.02 – 2026.05</div>
+<ul>
+<li>AI 예측 결과를 <b>Catalog</b>·<b>Custom Attribute</b>로 연동한 초개인화 캠페인 — 전환율 +17.5% (vs Control)</li>
+<li><b>Webhook</b>·<b>Connected Content</b>·<b>Liquid</b>·<b>Context Step</b>으로 개발 의존 없는 실험 구조</li>
+<li>Grow with Braze 2026 Seoul 연사 · AB180 Braze 우수 사례 3회</li>
+</ul>
+</div>
+<div class="str-card r">
+<div class="str-co">글로벌 · 구독 앱 CRM</div>
+<div class="str-role">RedKiwi 2021–2022 · 카카오스타일 2026.10 –</div>
+<ul>
+<li>구독형 앱 <b>Braze 초기 세팅</b>, 첫결제·재구독·휴면 활성화 캔버스를 <b>6개국 이상</b> 현지화</li>
+<li>앱스토어 Education 일본 2위·대만 4위 · ATT 동의율 +14%p</li>
+<li>현재 유럽 대상 CRM — 블프 기간 <b>이메일 기여 매출 +849%</b></li>
+</ul>
+</div>
+<div class="str-card k">
+<div class="str-co">AI 기반 운영 자동화</div>
+<div class="str-role">기획·제작·QA 효율화</div>
+<ul>
+<li>Claude에 aside·Shopify·Figma·Klaviyo를 연결해 <b>제작 → 라이브 반영 → 현지화 → 모니터링</b> 자동화</li>
+<li>패스트캠퍼스 "AI × CRM"(Braze × Claude Code) 강의 런칭</li>
+<li>SKILL을 사내 공용 자산으로 배포</li>
+</ul>
+</div>
+</div>
+<div class="hero-meta">
+<span class="chip now">Braze (Canvas · Catalog · Connected Content · Liquid)</span>
+<span class="chip">Webhook · API Triggered · CDI</span>
+<span class="chip">A/B 실험 설계</span>
+<span class="chip">발송 빈도·피로도 관리</span>
+<span class="chip">다국가 CRM 현지화</span>
+<span class="chip">구독 앱 라이프사이클</span>
+<span class="chip">SQL · Amplitude · Databricks</span>
+<span class="chip">AI 업무 자동화</span>
+<span class="chip">EN · FR 유창</span>
+</div>
+<div class="hero-links">
+<a href="mailto:chanhuipark94@gmail.com">chanhuipark94@gmail.com</a>
+<a href="tel:010-3175-6481">010-3175-6481</a>
+<a href="https://kr.linkedin.com/in/chanhui-park-074237261" rel="noopener" target="_blank">LinkedIn ↗</a>
+</div>
+</div>
+<div class="km-label" id="metrics">Key Metrics</div>
+<div class="swatch-grid">
+<div class="swatch c-blue"><div class="s-top"><span class="s-idx">01</span><span class="s-co">BRAZE · BABITALK</span></div><div class="s-val">전환율 +17.5%</div><div class="s-desc">AI 예측 모델 × Braze Catalog 캠페인 · Control 대비 A/B</div></div>
+<div class="swatch c-peri"><div class="s-top"><span class="s-idx">02</span><span class="s-co">BRAZE · BABITALK</span></div><div class="s-val">전환 +34.6%</div><div class="s-desc">Webhook 기반 개인화 배너 A/B · 3일 내 상담 전환</div></div>
+<div class="swatch c-mint"><div class="s-top"><span class="s-idx">03</span><span class="s-co">BRAZE · BABITALK</span></div><div class="s-val">연간 약 1,500건</div><div class="s-desc">푸시·인앱·카카오·이메일 멀티채널 캠페인 운영</div></div>
+<div class="swatch c-blue"><div class="s-top"><span class="s-idx">04</span><span class="s-co">SPEAKER</span></div><div class="s-val">Grow with Braze 2026</div><div class="s-desc">글로벌 Braze 컨퍼런스 연사 · "AI 기반의 예측형 CRM"</div></div>
+<div class="swatch c-green"><div class="s-top"><span class="s-idx">05</span><span class="s-co">GLOBAL · REDKIWI</span></div><div class="s-val">6개국+ 현지화</div><div class="s-desc">구독형 앱 Braze 초기 세팅 · 일본 2위·대만 4위</div></div>
+<div class="swatch c-lav"><div class="s-top"><span class="s-idx">06</span><span class="s-co">GLOBAL · KAKAO STYLE</span></div><div class="s-val">이메일 매출 +849%</div><div class="s-desc">유럽 대상 CRM · 블프 기간 직전 동기간 대비</div></div>
+<div class="swatch c-mint"><div class="s-top"><span class="s-idx">07</span><span class="s-co">EXPERIMENT · REDKIWI</span></div><div class="s-val">ATT 동의율 +14%p</div><div class="s-desc">노출 타이밍·디자인 A/B 테스트</div></div>
+<div class="swatch c-gray"><div class="s-top"><span class="s-idx">08</span><span class="s-co">BRAZE · AB180</span></div><div class="s-val">우수 사례 3회</div><div class="s-desc">AB180 Braze Customer Success Paper 발간</div></div>
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="wrap co-j" id="fit">
+<div class="sec-head">
+<div class="sec-label">For Tappytoon</div>
+<h2 class="sec-title">태피툰 CRM 마케터 업무와 맞닿은 경험</h2>
+<p class="sec-sub">공고의 주요 업무·우대사항을 기준으로, 제가 직접 해 온 일을 정리했습니다. 오른쪽 링크로 해당 사례로 이동할 수 있습니다.</p>
+</div>
+<div class="fit-table">
+<div class="fit-row head"><div>공고</div><div>경험</div><div>사례</div></div>
+<div class="fit-row"><div class="fit-k">라이프사이클·전환 캠페인<br/><span>온보딩 · 활성화 · 휴면 · 구독/재화 전환</span></div><div>바비톡 연 1,500건 Lifecycle CRM(푸시·인앱·Canvas) · RedKiwi 구독 앱의 첫결제·재구독·휴면 활성화 캔버스 · 카카오스타일 유럽 자동 발송 플로우</div><div class="fit-l"><a href="#kpi">바비톡 01</a><a href="#global">RedKiwi</a></div></div>
+<div class="fit-row"><div class="fit-k">개인화 시나리오<br/><span>Custom Event/Attribute · Catalog · Connected Content</span></div><div>AI 예측값을 유저 ID 기준 Catalog에 매일 적재 · 관심 카테고리를 Custom Attribute로 로깅 · Connected Content로 실시간 포인트·추천 개인화 · Liquid 분기·abort</div><div class="fit-l"><a href="#cases">바비톡 02</a><a href="#matrix">Braze 매트릭스</a></div></div>
+<div class="fit-row"><div class="fit-k">AI 기반 자동화 · QA<br/><span>Braze AI · 기획·제작·QA 효율화</span></div><div>Grow with Braze "AI 기반의 예측형 CRM" 연사 · Braze × Claude Code 강의 런칭 · Claude 기반 제작·현지화·모니터링 자동화 · Context Step으로 A/B 모수 정합성 확보, PRD 작성·개발 협업</div><div class="fit-l"><a href="#k3">AI 자동화</a></div></div>
+<div class="fit-row"><div class="fit-k">실험·발송 최적화<br/><span>A/B · 빈도 · 피로도</span></div><div>Webhook Variant 배너 A/B(+34.6%) · 쿠폰 조건 순차 A/B · Frequency Capping 상향 테스트 · 발송량-앱 삭제율 트래킹 · 유럽 메스 발송 확대 속 해지율 관리</div><div class="fit-l"><a href="#ownership">피로도 관리</a><a href="#offer">쿠폰 A/B</a></div></div>
+<div class="fit-row"><div class="fit-k">글로벌 구독 플랫폼 · 서구권<br/><span>북미 · 유럽</span></div><div>RedKiwi 영미권 포함 6개국+ 구독 앱 CRM(영어 업무) · 카카오스타일 유럽 FR·IT·ES·UK 대상 CRM(현재) · 영어·프랑스어 유창</div><div class="fit-l"><a href="#global">RedKiwi</a><a href="#k1">카카오스타일</a></div></div>
+<div class="fit-row"><div class="fit-k">데이터 분석<br/><span>Databricks · SQL · Amplitude</span></div><div>MySQL로 세그먼트·코호트 직접 추출 · Amplitude 퍼널 분석 · Databricks 기반 마케팅 대시보드로 데일리 지표 모니터링</div><div class="fit-l"><a href="#offer">LTV·코호트</a></div></div>
+</div>
+</section><section class="wrap co-b" id="kpi">
+<div class="sec-head">
+<div class="sec-label">바비톡 01.</div>
+<h2 class="sec-title">플랫폼 Lifecycle CRM 그로스 전략 End-to-End 리딩</h2>
+<p class="sec-sub">신규 진입부터 온보딩, 이탈 복귀, 관심사 기반 크로스셀링까지 — 유저 획득·유지·재활성화·구매 빈도에 이르는 Lifecycle 전 구간의 전략 수립부터 세그먼트·타겟팅·메시지 설계, 실행, 그리고 A/B 테스트 기반의 증분 검증까지 직접 리드한 결과입니다. 모든 수치는 바비톡 CRM Team Lead 재직 기간의 내부 대시보드를 기준으로 정리했습니다.</p>
+</div>
+<details class="more"><summary><span class="o">성과 대시보드 이미지 보기</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1766/829;">
+<div class="placeholder"><span class="icon">📊</span><span class="cap">이미지 준비 중 · <span class="fn">assets/kpi-dashboard.png</span></span></div>
+<img alt="CRM 성과 대시보드 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_1_re.png"/>
+</div></details>
+<div class="kpi-grid">
+<div class="kpi">
+<div class="num">1,500<small>건 / 연</small></div>
+<div class="label">CRM 캠페인 기획 및 운영</div>
+<div class="ctx">국내 앱·웹 및 일본 유저 대상 다국가 캠페인 포함</div>
+</div>
+<div class="kpi">
+<div class="num">약 +57<small>%</small></div>
+<div class="label">CRM 수신군 예약 전환율</div>
+<div class="ctx">전체 유저 평균 대비 상대 우위</div>
+</div>
+<div class="kpi">
+<div class="num">약 +56<small>%</small></div>
+<div class="label">CRM 수신군 Cohort D+30 리텐션</div>
+<div class="ctx">전체 유저 평균 대비 상대 우위</div>
+</div>
+<div class="kpi">
+<div class="num">+17.5<small>%</small></div>
+<div class="label">AI 예측 모델링 기반 캠페인 전환율</div>
+<div class="ctx">Control 대비, Braze A/B Test</div>
+</div>
+<div class="kpi">
+<div class="num">+34.6<small>%</small></div>
+<div class="label">Braze 웹훅 캠페인 기반 개인화 배너 전환율</div>
+<div class="ctx">3일 내 전환, Control 대비</div>
+</div>
+<div class="kpi">
+<div class="num">월 1억원<small>핸들링</small></div>
+<div class="label">유저향 혜택(쿠폰·포인트) 정책 설계 및 ROI 운영</div>
+<div class="ctx">주요 혜택 ROI 200~400% 유지</div>
+</div>
+<div class="kpi">
+<div class="num">100<small>건+ / 연</small></div>
+<div class="label">온사이트 기획전 · 프로모션 리딩</div>
+<div class="ctx">전사 최대 프로모션 '바비뉴이어 2026' 포함</div>
+</div>
+<div class="kpi">
+<div class="num">3<small>회 발간</small></div>
+<div class="label">AB180 Braze Customer Success Paper 우수 사례</div>
+<div class="ctx">단일 고객사가 3회 연속 선정된 드문 사례</div>
+</div>
+</div>
+</section><section class="wrap co-b" id="cases">
+<div class="sec-head">
+<div class="sec-label">바비톡 02.</div>
+<h2 class="sec-title">AI/ML 기반 CRM 개인화 캠페인 구현 리딩</h2>
+<p class="sec-sub">사내 AI/ML 엔지니어 및 데이터 엔지니어와 원팀으로 추천/예측 모델을 함께 설계하고, 그 결과값을 Braze의 Catalog와 커스텀 어트리뷰트로 연동해 <b style="color:var(--ink);">타겟팅 인프라 그 자체로 활용</b>했습니다.</p>
+<p class="sec-sub" style="margin-top:14px;">AI 맞춤 추천이 당연해진 지금 중요한 것은, 추천 결과가 앱 UI 안에만 머무르지 않고 유저에게 직접 도달하는 일이라고 생각합니다. 주요 카운터파트는 사내 인프라팀(CTO, AI/ML 엔지니어, 데이터 엔지니어)이었고, 요구사항 정의부터 모델 활용 시나리오 설계, 캠페인 검증까지 직접 진행했습니다.</p>
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">AI / PREDICTIVE CRM</span>
+<h3>AI 예측형 CRM — 재시술 타이밍 예측 캠페인</h3>
+<div class="case-sub">AI/ML팀·데이터 엔지니어와 협업, Braze Catalog을 유저 중심 구조로 재설계</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">Catalog (유저 ID 기반 재설계)</span>
+<span class="feat-chip">Webhook (카카오톡 발송)</span>
+<span class="feat-chip">실시간 타겟팅 넛지(Nudge)</span>
+<span class="feat-chip">Context Step (A/B 정합성)</span>
+<span class="feat-chip">AI/ML 모델 연동</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">두 자릿 수 성장</div><div class="l">재시술 예약률 (vs Control)</div></div>
+<div class="impact-stat"><div class="v">Grow with Braze 2026</div><div class="l">공식 연사 발표 사례</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1761/1055;">
+<div class="placeholder"><span class="icon">🖼</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-ai-predictive.png</span></span></div>
+<img alt="AI 예측형 CRM 재시술 캠페인 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_2.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">Why</div>
+<p>담당자의 감에 의존한 재시술 타겟팅은 정확도가 낮고 운영 리소스 부담이 컸습니다. 유저별 재시술 가능 시점을 데이터로 예측할 필요가 있었습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Action</div>
+<p>AI 모델링 결과를 Catalog에 유저 ID 기준으로 매일 업데이트되게 적재하고, 웹훅 캔버스로 카카오톡을 자동 발송했습니다. Liquid 조건문으로 추천 데이터가 없는 유저는 발송을 중단(abort)시키고, Context Step으로 실험군·대조군을 사전 필터링해 A/B 테스트 정합성을 확보했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Impact</div>
+<p>대조군 대비 재시술 예약률이 유의미하게 상승했고, 두 자릿수의 재구매율 성장을 확인했습니다. 이후 첫구매 예측·관심 카테고리 태깅으로 확장 중입니다.</p>
+</div>
+</div></details>
+
+
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">AI / ML MODELING</span>
+<h3>AI 추천 모델 라인업 확장 — 첫구매 확률 · 관심 카테고리</h3>
+<div class="case-sub">재시술 예측에 이어, AI 모델링 결과를 유저 프로필과 캠페인 세그먼트에 직접 연결했습니다</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">첫구매 확률 예측 모델</span>
+<span class="feat-chip">관심 카테고리 모델링·크로스셀링</span>
+<span class="feat-chip">Custom Attribute 로깅</span>
+<span class="feat-chip">인프라팀 협업 리딩</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">모델 → 타겟팅 인프라</div><div class="l">예측 결과를 캠페인이 바로 참조하는 구조</div></div>
+<div class="impact-stat"><div class="v">초개인화 캠페인 구현</div><div class="l">이제 사람이 아닌 AI가 타겟 세그먼트를 만듭니다.</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1200/802;">
+<div class="placeholder"><span class="icon">🧠</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-ai-model-lineup.png</span></span></div>
+<img alt="AI/ML 예측 모델 라인업" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_3.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">첫구매 확률 예측</div>
+<p>유저별 첫구매 가능성을 예측해 캠페인 세그먼트 기준으로 활용했습니다. 아직 전환되지 않은 유저 중 가능성이 높은 구간을 우선 공략하는 방식으로 캠페인 우선순위와 혜택 배분을 다시 설계했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">관심 카테고리 모델링</div>
+<p>조회·검색 같은 단순 행동 로직 기반 타겟팅에서 벗어나, AI/ML이 유저의 행동을 다각도로 학습해 실제 관심 카테고리를 도출하도록 했습니다. 그 결과를 유저 프로필의 Custom Attribute로 로깅해, 모든 캠페인에서 재사용 가능한 타겟팅 조건으로 만들었습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">협업 구조</div>
+<p>사내 인프라팀(CTO, AI/ML 엔지니어, 데이터 엔지니어)과 한 팀으로 일했습니다. 어떤 예측값이 캠페인에 실제로 쓰일 수 있는지를 직접 정의하고, 모델 결과를 Braze에 어떻게 연동할지까지 설계해 여러 시도를 이어갔습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">AI SERVICE / PM+CRM ROLE</span>
+<h3>AI 마이크로 서비스 기반 CRM 설계</h3>
+<div class="case-sub">AI 콘텐츠로 진입장벽을 낮춰 신규 유저를 유입시키고, 콘텐츠 이용 결과를 CRM 후속 메시지로 연결해 안착까지 설계했습니다 (AWS Summit 2026 소개 사례)</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">서비스 기획 (PM 롤)</span>
+<span class="feat-chip">CTO 협업</span>
+<span class="feat-chip">AWS Summit Seoul 2026 소개 사례</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">AWS Summit</div><div class="l">AI 서비스 사례로 소개</div></div>
+<div class="impact-stat"><div class="v">PM 롤 수행</div><div class="l">CTO와 기획·개발 공동 진행</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1350/1222;">
+<div class="placeholder"><span class="icon">✨</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-ai-microservice.png</span></span></div>
+<img alt="AI 기반 마이크로 서비스" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_4.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">공주어 고민 상담소</div>
+<p>성형·시술 관련 고민을 편하게 물어보기 어려운 유저를 위해, AI가 질문의 맥락을 이해하고 답변해 주는 마이크로 서비스를 기획했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">AI 뷰티 여행 가이드</div>
+<p>일본 유저를 타겟으로, 한국 방문 시의 시술 일정과 동선을 AI가 함께 설계해 주는 서비스를 기획했습니다. 다국가 유저 확보 전략과 연결된 시도였습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">역할</div>
+<p>유저 리텐션과 UA 소재 발굴을 위해 진행된 프로젝트입니다. CRM 마케터의 역할을 넘어 PM 롤로 참여해, CTO와 함께 서비스 컨셉과 유저 플로우를 설계하고 개발 과정을 함께 진행했습니다. 두 서비스는 AWS Summit에서 사례로 소개되었습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">AI WORKFLOW / AUTOMATION</span>
+<h3>반복 업무를 AI 워크플로로 대체한 CRM 운영 자동화</h3>
+<div class="case-sub">성과 모니터링부터 인사이트 도출, 캠페인 제작까지 반복 구간을 자동화해, 팀 전체가 상시 활용하는 공용 자산으로 정착시켰습니다</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">준실시간 성과 대시보드</span>
+<span class="feat-chip">인사이트 자동 추출·백로그 적재</span>
+<span class="feat-chip">CLAUDE SKILL 기반 캠페인 기획·제작 자동화</span>
+<span class="feat-chip">Claude API 워크플로우</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">반복 업무 자동화</div><div class="l">모니터링·인사이트·제작 전 구간</div></div>
+<div class="impact-stat"><div class="v">팀 전체 상시 활용</div><div class="l">개인 도구가 아닌 공용 자산으로 정착</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:16/9;">
+<div class="placeholder"><span class="icon">⚙️</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-ai-automation.png</span></span></div>
+<img alt="AI 워크플로 자동화 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_automation.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">성과 모니터링 자동화</div>
+<p>수십~수백 개 캠페인의 성과를 일일이 열어보지 않고도 한눈에 비교·판단할 수 있는 준실시간 대시보드를 구축했습니다. 지금 꺼야 할 캠페인과 키워야 할 캠페인을 즉시 구분할 수 있는 기준을 함께 설계했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">인사이트 → 액션 연결</div>
+<p>정량 지표에서 특이점과 인사이트를 자동으로 추출하고, 이를 다음 실행 과제로 정리해 액션 아이템 백로그에 적재하는 파이프라인을 만들었습니다. 분석이 보고에서 끝나지 않고 다음 캠페인으로 이어지도록 했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">전사 공용 자산화</div>
+<p>캠페인 기획·제작의 반복 구간까지 AI 워크플로로 대체해 운영 리소스를 절감했습니다. 이 도구들은 CRM 전담자뿐 아니라 팀 전체와 유관 부서가 상시 활용하는 공용 자산으로 정착했습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+</section><section class="wrap co-b" id="matrix">
+<div class="sec-head">
+<div class="sec-label">바비톡 03.</div>
+<h2 class="sec-title">Braze 고급 기능 활용 매트릭스</h2>
+<p class="sec-sub">단순 푸시/인앱 발송을 넘어, Catalog·Connected Content·Liquid·Webhook·API 연동까지 직접 설계하고 운영한 기능 범위입니다. 필요 시 PRD를 직접 작성하며 개발/데이터 팀과 적극 협업합니다.</p>
+</div>
+<div class="shot-frame shot-auto" style="--shot-ratio:1361/905;">
+<div class="placeholder"><span class="icon">🔔</span><span class="cap">이미지 준비 중 · <span class="fn">assets/pm-optin-onboarding.png</span></span></div>
+<img alt="알림 동의 온보딩 플로우" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_braze.png"/>
+</div>
+<div class="matrix-wrap">
+<table class="matrix">
+<colgroup>
+<col class="c-feat"/><col class="c-use"/><col class="c-camp"/><col class="c-result"/>
+</colgroup>
+<thead>
+<tr>
+<th>기능</th>
+<th>활용 방식</th>
+<th>런칭 캠페인 예시</th>
+<th>성과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="feat">Catalog</td>
+<td>상품 추천용 DB가 아닌 <b>유저 ID 중심 저장소</b>로 재해석 — AI 재시술 예측 결과를 유저별로 매일 갱신 적재</td>
+<td>재시술 예측 카카오톡 리마인드 캠페인</td>
+<td class="result">재시술 예약률 두 자릿수 증가 (Control 대비)</td>
+</tr>
+<tr>
+<td class="feat">Connected Content</td>
+<td>API를 메시지 내에서 직접 호출 — 실시간 데이터를 불러와 개인화 문구·이미지 구성</td>
+<td>관심 카테고리별 개인화 팝업, 실시간 유저 포인트 잔액 안내</td>
+<td class="result">유저별 실시간 개인화 캠페인 진행을 통한 전환율 증가 다수</td>
+</tr>
+<tr>
+<td class="feat">Liquid</td>
+<td>조건 분기(if/elsif), abort_message로 조건 미충족 유저 발송 차단, Catalog Selection에 개인화 태그 필터링</td>
+<td>재시술 예측 캠페인 발송 조건 분기, 요일·카테고리별 개인화 메시지</td>
+<td class="result">캠페인 1개로 다중 세그먼트 분기 처리, 오발송 방지</td>
+</tr>
+<tr>
+<td class="feat">Context Step</td>
+<td>실험군·대조군 분기 전 사전 필터링 — 메시지 abort로 인한 모수 불균형(Control &gt; Variant) 문제를 구조적으로 해결</td>
+<td>Canvas 내에서의 각종 A/B테스트</td>
+<td class="result">통계적으로 정합성 있는 실험 설계, AB180 CS Hub 소개</td>
+</tr>
+<tr>
+<td class="feat">Webhook</td>
+<td>내부 배너 변경 API·쿠폰 발급 API·카카오톡 발송 API와 연동, Webhook Variant로 다중 실험군 A/B 운영</td>
+<td>관심사 맞춤 기획전 배너 A/B, 쿠폰 '황금비율' 발굴 테스트</td>
+<td class="result">배너 개인화 전환율 두 자릿수 증가, 쿠폰 사용률·ROI 개선</td>
+</tr>
+<tr>
+<td class="feat">API Triggered</td>
+<td>Braze가 직접 감지하지 못하는 DB 값(예: 그날그날 바뀌는 커뮤니티 인기글)을 서버에서 API로 캠페인 발송 시점에 실어 보내는 방식</td>
+<td>찜한 상품 신규 리뷰 업로드 시, 커뮤니티 우수 게시글 알림 등</td>
+<td class="result">리텐션 위닝 캠페인 다수 발굴</td>
+</tr>
+<tr>
+<td class="feat">CDI / Segment Extensions</td>
+<td>AI 모델링 결과(첫구매 예측, 연령·지역 예측)를 브레이즈 유저 프로필/동적 세그먼트로 동기화하는 파이프라인 설계</td>
+<td>첫구매 확률 예측·연령/지역 예측 기반 동적 세그먼트 캠페인 등</td>
+<td class="result">AI/ML 기반의 고도화 캠페인 인프라 구현</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="case" style="margin-top:24px;">
+<div class="case-top">
+<div>
+<span class="case-tag">WEBHOOK / API</span>
+<h3>Braze Webhook 기반 관심사 맞춤형 배너 A/B 테스트</h3>
+<div class="case-sub">개발 리소스 없이 마케터가 직접 개인화 타겟팅 배너를 교체·실험하는 구조 구축</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">Webhook (배너 변경 API)</span>
+<span class="feat-chip">유저 속성, 행동 기반 타겟팅</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">+34.6%</div><div class="l">3일 내 상담신청 전환 (vs Control)</div></div>
+<div class="impact-stat"><div class="v">개발 의존도 Zero</div><div class="l">마케터 주도 배너 A/B 운영 체계</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1350/1222;">
+<div class="placeholder"><span class="icon">🖼</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-webhook-banner.png</span></span></div>
+<img alt="웹훅 개인화 배너 캠페인 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_5.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">Why</div>
+<p>기획전 배너를 유저의 관심사 기반으로 맞춤 노출하고 싶었지만, 배너 시스템이 전체 유저 대상 게시만 지원하여 불가했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Action</div>
+<p>배너 변경 API를 활용한 Webhook 캠페인을 설계, 검색·조회·찜 등 행동 트리거에 따라 관심사에 맞는 기획전 배너를 자동 노출하도록 구성했습니다. Webhook Variant로 대조군과 실험군을 비교했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Impact</div>
+<p>마케터 주도로 배너 교체·실험 사이클을 완결형으로 운영할 수 있게 되었고, 실제 상담 전환에서 유의미한 개선을 확인했습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+</section><section class="wrap co-b" id="ownership">
+<div class="sec-head">
+<div class="sec-label">바비톡 04.</div>
+<h2 class="sec-title">구매 전환·재구매·객단가를 책임진 CRM 오너십</h2>
+<p class="sec-sub">MAU가 장기간 정체된 상황에서도 매출은 지속 상승했는데, 이는 신규 유저 확장이 아니라 구매(예약·결제) 전환율의 지속 상승이 레버로 작용한 결과였습니다. 제가 리딩한 CRM은 캠페인 발송에 그치지 않고 온사이트·유저 혜택까지 함께 다뤘기에, 유저의 구매 전환율·객단가(업셀·크로스셀)·인당 구매 횟수에 직접 오너십을 가졌습니다. 이러한 CRM 활동의 기여를 인정받아 재직 기간 내내 성과평가에서 최고 등급을 유지했습니다.</p>
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">RETENTION-LED GROWTH / BM SHIFT</span>
+<h3>앱결제 BM 부스팅을 주도, 앱결제 비중을 5% 미만에서 최대 40%까지</h3>
+<div class="case-sub">결제 유저가 예약 유저보다 인당 매출과 리텐션이 모두 높다는 것을 세그먼트 분석으로 발견하고, 이를 근거로 앱결제 비중을 전략적으로 키우는 활동을 오너십 있게 주도했습니다. CRM·온사이트·혜택을 축으로 전체 전환에서 5% 미만이던 앱결제 비율을 MoM·YoY 지속 성장시켜 40% 비중까지 끌어올렸습니다.</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">앱결제 BM 부스팅 주도</span>
+<span class="feat-chip">CRM·온사이트·혜택 통합 설계</span>
+<span class="feat-chip">구매 전환율 오너십</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">5% 미만 → 40%</div><div class="l">전체 전환 중 앱결제 비중 (MoM·YoY 성장)</div></div>
+<div class="impact-stat"><div class="v">앱결제 BM 부스팅 주도</div><div class="l">CRM·온사이트·혜택 통합</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1450/722;">
+<div class="placeholder"><span class="icon">📊</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-fatigue-management.png</span></span></div>
+<img alt="발송량·피로도 관리 대시보드 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_payment_kpi.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">Why</div>
+<p>시술 상담 예약이 정체되고 리텐션에도 한계가 온 구간이었습니다. 재직 3년 반 동안 MAU 규모가 큰 변동 없이 일정해, 신규 유입으로 성장을 만들기 어려운 환경이었습니다. 기존 유저 안에서 새로운 매출 동력을 만들어야 했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Action</div>
+<p>CRM·온사이트·유저 혜택을 축으로 '시술 앱결제' BM 부스팅을 직접 주도했습니다. 앱결제 여정 전반을 설계하고, 혜택 오퍼와 온사이트 노출, CRM 캠페인을 하나로 묶어 앱결제로의 전환을 반복적으로 밀어 올렸습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Impact</div>
+<p>전체 전환에서 5% 미만에 머물던 앱결제 비율을 MoM·YoY로 지속 성장시켜 40% 비중까지 끌어올렸습니다. 이 기여를 인정받아 재직 기간 내내 반기 성과평가에서 최고 등급(S~A)을 유지했습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">FREQUENCY / FATIGUE MANAGEMENT</span>
+<h3>발송량·피로도·반응률의 균형을 관리한 커뮤니케이션 총량 설계</h3>
+<div class="case-sub">고객당 커뮤니케이션 총량을 하나의 관리 대상으로 보고, 발송량과 피로도·이탈·반응률의 관계를 상시 추적하며 최적점을 찾았습니다</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">Frequency Capping 상향 테스트</span>
+<span class="feat-chip">인당 팝업 노출 최적화</span>
+<span class="feat-chip">발송량-앱 삭제율 트래킹</span>
+<span class="feat-chip">오픈율·카카오 친구수 트래킹</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">발송량 × 반응률 균형</div><div class="l">피로도·이탈을 임계 안에서 관리</div></div>
+<div class="impact-stat"><div class="v">채널 건전성 유지</div><div class="l">오픈율·친구수·앱 삭제율 상시 추적</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1450/722;">
+<div class="placeholder"><span class="icon">📊</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-fatigue-management.png</span></span></div>
+<img alt="발송량·피로도 관리 대시보드 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_rule.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">발송 총량 관리</div>
+<p>Frequency Capping 상향 테스트로 발송량을 늘렸을 때의 반응률·이탈 변화를 검증하고, 인당 팝업 노출 개수를 최적화했습니다. '오늘 안 보기' 옵션을 도입해 과노출로 인한 피로도를 구조적으로 줄였습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">피로도·이탈 추적</div>
+<p>월 발송량과 앱 삭제율의 관계를 지속적으로 트래킹해, 발송 확대가 이탈로 이어지는 임계점을 관리했습니다. 발송량을 늘리는 결정이 반응률과 리텐션에 어떤 영향을 주는지 데이터로 판단했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">채널 건전성 관리</div>
+<p>채널별 오픈율과 카카오톡 친구 수를 상시 트래킹하며, CRM이 도달할 수 있는 유저 모수와 채널 건전성이 훼손되지 않도록 관리했습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+</section><section class="wrap co-r" id="global">
+<div class="sec-head">
+<div class="sec-label">하얀마인드 · RedKiwi (구독형 글로벌 EduTech 앱)</div>
+<h2 class="sec-title">구독형 글로벌 앱의 Braze CRM과 다국가 그로스 리딩</h2>
+<p class="sec-sub">바비톡 합류 이전, 구독형 EduTech 앱의 Braze를 처음부터 세팅하고 영미권을 포함한 다국가 유저 대상 CRM·그로스를 리딩한 경험입니다. 업무는 영어로 진행했습니다.</p>
+</div>
+<div class="shot-frame shot-auto" style="--shot-ratio:1261/675;">
+<div class="placeholder"><span class="icon">🌏</span><span class="cap">이미지 준비 중 · <span class="fn">assets/redkiwi-appstore.png</span></span></div>
+<img alt="RedKiwi 앱스토어 랭킹 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_12.png"/>
+</div>
+<div class="case" style="margin-bottom:16px;">
+<div class="case-top"><div>
+<span class="case-tag">BRAZE SETUP · SUBSCRIPTION LIFECYCLE</span>
+<h3>구독형 앱 Braze 초기 세팅과 6개국 라이프사이클 CRM</h3>
+<div class="case-sub">Braze를 처음 도입하는 단계부터 이벤트·속성 설계, 유저 여정별 캔버스, 국가별 현지화까지 직접 세팅했습니다</div>
+</div></div>
+<div class="feat-row">
+<span class="feat-chip">Braze 초기 세팅</span>
+<span class="feat-chip">Canvas · 유저 여정 설계</span>
+<span class="feat-chip">첫결제 · 재구독 · 휴면 활성화</span>
+<span class="feat-chip">6개국+ 현지화</span>
+<span class="feat-chip">영어 기반 협업</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">6개국+</div><div class="l">일본·대만·한국·베트남·영미권 등 CRM 현지화</div></div>
+<div class="impact-stat"><div class="v">ATT +14%p</div><div class="l">동의 요청 화면 A/B 테스트</div></div>
+<div class="impact-stat"><div class="v">일본 2위·대만 4위</div><div class="l">앱스토어 Education Free</div></div>
+</div>
+
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="case-body">
+<div class="case-col"><div class="col-label">Why</div>
+<p>구독 모델은 가입 후 미결제 이탈, 구독 만료 임박, 비활성 전환이 매출과 직결됩니다. 국가마다 학습 패턴과 사용 시간대가 달라, 하나의 메시지로는 반응을 끌어내기 어려웠습니다.</p></div>
+<div class="case-col"><div class="col-label">Action</div>
+<p>Braze를 초기 세팅하고, 획득 → 활성화 → 첫결제 → 재구독 → 리텐션으로 이어지는 단계별 캔버스를 설계했습니다. 국가별로 세그먼트·문구·발송 시점을 따로 설계해 현지어 번역가와 함께 6개국 이상에 적용했고, 무료체험·구독 페이지·ATT 화면은 A/B 테스트로 위닝 소재를 찾았습니다.</p></div>
+<div class="case-col"><div class="col-label">Impact</div>
+<p>글로벌 누적 사용자 270만+를 확보하는 동안 구독 전환 퍼널을 지속 개선했고, ATT 동의율을 +14%p 끌어올렸습니다. 북미·유럽을 포함한 다국가 유저를 대상으로 영어로 협업하며 CRM을 운영한 경험입니다.</p></div>
+</div></details>
+</div>
+<div class="growth-grid">
+<div class="growth-card">
+<div class="v">270만+</div>
+<div class="t">글로벌 누적 사용자</div>
+<div class="d">일본·대만·한국·동남아·영미권 등 다국가 진출 전략 기획 및 마케팅 리딩</div>
+</div>
+<div class="growth-card">
+<div class="v">일본 2위/대만 4위 랭크</div>
+<div class="t">앱스토어 Education Free 랭킹</div>
+<div class="d">제작사 협업 광고 크리에이티브 촬영, 해당 크리에이티브의 퍼포먼스 성과 우수 + ASO 최적화를 통한 앱스토어 다운로드 전환율 상승이 성과 견인</div>
+</div>
+<div class="growth-card">
+<div class="v">다기능 그로스 조직 리드</div>
+<div class="t">마케팅 조직 리드(유저 획득 스쿼드)</div>
+<div class="d">FE, 마케터, 디자이너 등 다양한 직무 구성원을 리딩, 영어 기반 비동기 협업 환경</div>
+</div>
+</div>
+<details class="more"><summary><span class="o">다국가 CRM·페이드·ASO·실험 상세 보기</span><span class="c">접기</span></summary><div class="collab-grid" style="margin-top:16px;">
+<div class="collab-card">
+<div class="mark">// multi-country CRM</div>
+<p>일본·대만·한국·베트남·영미권 등 6개국 이상을 대상으로 CRM 캠페인을 현지화해 운영했습니다. 국가별로 유저 특성과 학습 패턴이 달라, 세그먼트와 메시지 문구, 발송 시점을 각각 다르게 설계하고 검증했습니다.</p>
+</div>
+<div class="collab-card">
+<div class="mark">// paid channels, self-serve</div>
+<p>Meta·Google·Apple Search Ads 등 주요 페이드 채널을 직접 운영했습니다. 국가별 현지화 전략과 예산·ROAS 관리를 담당하며 CAC를 지속적으로 낮췄고, 광고 크리에이티브 제작에도 직접 참여했습니다.</p>
+</div>
+<div class="collab-card">
+<div class="mark">// ASO &amp; SEO</div>
+<p>국가별로 다른 키워드와 스크린샷 세트를 발굴해 ASO를 주기적으로 최적화하고, 다운로드 전환율이 높은 조합을 A/B 테스트로 찾아냈습니다. 검색 유입 확보를 위한 SEO 콘텐츠 기획과 작성도 함께 담당했습니다.</p>
+</div>
+<div class="collab-card">
+<div class="mark">// funnel experimentation</div>
+<p>무료체험 유도 화면, 구독 페이지 화면, ATT 동의 요청 화면의 디자인과 노출 타이밍을 A/B 테스트하며 위닝 소재를 지속적으로 발굴했습니다.</p>
+</div>
+</div></details>
+</section><section class="wrap co-k" id="k1">
+<div class="sec-head">
+<div class="sec-label">카카오스타일 01.</div>
+<h2 class="sec-title">글로벌 뷰티 커머스 CRM 설계 및 운영<span class="now-badge">NOW</span></h2>
+<p class="sec-sub">유럽 고객을 대상으로 한 카카오스타일 신사업 커머스 피어나(PIYONNA)의 CRM을 초기 단계부터 설계하고 운영합니다(Klaviyo 사용). 뉴스레터 발송 볼륨을 전략적으로 늘리면서 해지율을 관리하고, 콘텐츠와 자동 발송 플로우를 고도화해 이메일 기여 매출을 끌어올렸습니다.</p>
+</div>
+<div class="kpi-grid">
+<div class="kpi"><div class="num">11.6<small>배</small></div><div class="label">멤버십 회원 수</div><div class="ctx">10/1 입사 시점 → 12/5</div></div>
+<div class="kpi"><div class="num">2.4<small>배</small></div><div class="label">이메일 구독자 수</div><div class="ctx">블프 직전 10/11 → 12/5 · 일평균 신규 10.7배</div></div>
+<div class="kpi"><div class="num">+849<small>%</small></div><div class="label">이메일 기여 매출</div><div class="ctx">블프 기간 · 직전 동기간 대비 · 주문 +675%</div></div>
+<div class="kpi"><div class="num">32.0→17.3<small>%</small></div><div class="label">신규 구독 대비 이탈 비율</div><div class="ctx">발송 볼륨 확대 속 해지율 관리 · 평시 → 블프</div></div>
+</div>
+<div class="case">
+<div class="case-top"><div>
+<span class="case-tag">CRM DESIGN &amp; OPERATION</span>
+<h3>발송량은 늘리고 해지는 줄이고 — 뉴스레터·플로우 고도화로 이메일 기여 매출 +849%</h3>
+<div class="case-sub">메스 발송을 전략적으로 늘리면서 해지율을 관리하고, 콘텐츠형 뉴스레터와 자동 발송 플로우로 구독 → 멤버십 → 첫구매 → 재구매 흐름을 설계했습니다</div>
+</div></div>
+<div class="feat-row">
+<span class="feat-chip">메스 발송 확대 · 해지율 관리</span>
+<span class="feat-chip">콘텐츠형 뉴스레터</span>
+<span class="feat-chip">자동 발송 플로우 고도화</span>
+<span class="feat-chip">멤버십 전환 KPI</span>
+<span class="feat-chip">첫구매 딜 (CAC 절감)</span>
+<span class="feat-chip">이탈 리타겟 플로우</span>
+<span class="feat-chip">국가 확장형 CRM</span>
+</div>
+<div class="shot-frame shot-auto" style="--shot-ratio:1138/506;">
+<div class="placeholder"><span class="icon">✉️</span><span class="cap">이미지 준비 중 · <span class="fn">assets/portfolio_kakao1.png</span></span></div>
+<img alt="PIYONNA CRM 설계" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_kakao1.png"/>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="case-body">
+<div class="case-col"><div class="col-label">Why</div>
+<p>신사업 초기라 이메일 채널의 매출 기여가 작았고, 이메일 구독자 상당수가 멤버십에 가입하지 않은 상태였습니다. 블프라는 최대 대목을 앞두고, 퍼포먼스 마케팅에만 기대지 않고 확보한 고객을 계속 구매로 이어 줄 CRM 구조가 필요했습니다.</p></div>
+<div class="case-col"><div class="col-label">Action</div>
+<p>메스 발송 볼륨을 전략적으로 늘리되 신규 대비 이탈 비율을 상시 추적해 해지율을 관리했습니다. 할인 소구 위주였던 뉴스레터는 셀럽·K-pop 아이돌 스토리, 한국 트렌드 큐레이션, 기프트 가이드 같은 콘텐츠형으로 고도화했고, 구독 후 미가입 리마인드·크레딧 만료·딜 첫구매 재구매(D+3/8/28) 등 자동 발송 플로우를 확장했습니다. '구독자 중 비멤버 비율'과 '구독자 중 구매 유저 비율'을 핵심 KPI로 잡아 세그먼트별 액션도 운영했습니다. 멤버 전환은 원탭 가입과 멤버십 전용 혜택으로 설계했고, CAC를 낮추기 위한 첫구매 딜과 딜 구매자 재구매 플로우, 장바구니·조회 이탈 리타겟, 레퍼럴까지 획득·재구매 장치를 갖췄습니다.</p></div>
+<div class="case-col"><div class="col-label">Impact</div>
+<p>블프 기간 이메일 기여 매출이 직전 동기간 대비 +849%, 이메일 기여 주문이 +675% 늘었습니다. 발송량을 크게 늘렸는데도 신규 구독 대비 이탈 비율은 평시 32.0%에서 17.3%로 낮아졌습니다. 입사 후 멤버십 회원은 11.6배, 이메일 구독자는 2.4배로 늘었고, 블프 기간 구매자의 82.3%가 멤버였습니다. CRM이 발송 채널을 넘어 구독자·멤버십 볼륨을 키우는 그로스 레버로 자리 잡았습니다. 퍼포먼스 마케팅으로 한 번 터치한 국가의 트래픽도 CRM 고객군으로 지속 관리하는 국가 확장형 구조를 만들었습니다.</p></div>
+</div></details>
+</div>
+</section><section class="wrap co-k" id="k3">
+<div class="sec-head">
+<div class="sec-label">카카오스타일 02.</div>
+<h2 class="sec-title">전시화면·백오피스 및 AI 워크플로 자동화</h2>
+<p class="sec-sub">Claude를 중심으로 aside·Shopify·Figma·Klaviyo 커넥터를 모두 연결했습니다. 제가 기획과 컨펌만 넘기면, 제작부터 아웃풋, 실제 라이브 화면 반영, 번역·현지화, 성과 모니터링까지 AI가 이어서 처리합니다. 만든 SKILL은 사내 인허브를 통해 팀과 유관 부서가 함께 쓰는 공용 자산으로 배포했습니다.</p>
+</div>
+<div class="stack-row">
+<span class="stack-chip is-main">Claude</span><span class="stack-plus">+</span>
+<span class="stack-chip">aside</span><span class="stack-chip">Shopify</span><span class="stack-chip">Figma</span><span class="stack-chip">Klaviyo</span>
+<span class="stack-note">커넥터 연결 · SKILL은 사내 인허브로 공용화</span>
+</div>
+<div class="pipe">
+<div class="pipe-step human"><div class="pipe-n">사람</div><div class="pipe-t">기획 · 컨펌</div><div class="pipe-d">테마·타겟·오퍼를 정하고 결과물을 최종 승인</div></div>
+<div class="pipe-arrow">→</div>
+<div class="pipe-step"><div class="pipe-n">AI · Figma</div><div class="pipe-t">제작</div><div class="pipe-d">뉴스레터 시안, 기획전 배너·키비주얼, 퀵메뉴 이미지, 상품 카드</div></div>
+<div class="pipe-arrow">→</div>
+<div class="pipe-step"><div class="pipe-n">AI · Shopify / Klaviyo</div><div class="pipe-t">라이브 반영</div><div class="pipe-d">전시 화면 소재 교체, Klaviyo 캠페인 Draft 세팅</div></div>
+<div class="pipe-arrow">→</div>
+<div class="pipe-step"><div class="pipe-n">AI</div><div class="pipe-t">번역·현지화</div><div class="pipe-d">EN 원본을 FR·IT·ES로 번역하고 현지 표현으로 다듬기</div></div>
+<div class="pipe-arrow">→</div>
+<div class="pipe-step"><div class="pipe-n">AI · aside</div><div class="pipe-t">성과 모니터링</div><div class="pipe-d">데일리 리포트·대시보드, 다음 액션 아이템 정리</div></div>
+</div>
+<div class="case-body">
+<div class="case-col"><div class="col-label">전시 화면</div>
+<p>기획전 배너·키비주얼, 퀵메뉴 원형 이미지, 프로모션 페이지 소재를 규격에 맞춰 만들고 라이브 화면 교체까지 이어서 처리합니다.</p></div>
+<div class="case-col"><div class="col-label">백오피스</div>
+<p>리뷰 등록 양식 변환, 리뷰 크레딧 지급액 계산, 상품 가격 대조처럼 규칙이 정해진 운영 업무를 자동으로 처리하고, 예외만 따로 확인합니다.</p></div>
+<div class="case-col"><div class="col-label">달라진 점</div>
+<p>사람은 기획과 컨펌에 집중하고 반복 실행은 워크플로우가 맡습니다. 같은 인원으로 더 많은 프로모션·기획전·실험을 운영할 수 있게 되었습니다.</p></div>
+</div>
+<div class="impact-row">
+<div class="impact-stat"><div class="v">기획·컨펌만 사람이</div><div class="l">제작 → 라이브 반영 → 현지화 → 모니터링은 AI</div></div>
+<div class="impact-stat"><div class="v">사내 인허브 공용화</div><div class="l">SKILL을 팀·유관 부서가 함께 사용</div></div>
+</div>
+</section><section class="wrap co-b" id="offer">
+<div class="sec-head">
+<div class="sec-label">바비톡 05.</div>
+<h2 class="sec-title">온사이트 프로모션과 유저향 혜택 기반 CRM</h2>
+<p class="sec-sub">쿠폰·포인트 등 유저 혜택과 온사이트 프로모션을 설계하면서, 비용이 발생하는 영역인 만큼 효과를 반드시 매출·수익성 등 실제 KPI로 규명했습니다. 세그먼트별 인당 매출(CPV) 비교와 증액 시뮬레이션을 근거로 예산 의사결정을 이끌었고, 전사 대형 프로모션부터 상시 온사이트 기획전까지 매출과 직접 맞닿은 영역을 담당했습니다.</p>
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">CROSS-FUNCTIONAL / GROWTH LEADERSHIP</span>
+<h3>바비뉴이어 — 연 1회 전사 최대 규모 프로모션 CRM·그로스 전략 리딩</h3>
+<div class="case-sub">코어(프로덕트)·세일즈·운영·브랜드·퍼포먼스 전 부서가 결집한 2주간의 신년 프로모션</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">CRM 채널 전략 수립</span>
+<span class="feat-chip">통합 IMC 설계</span>
+<span class="feat-chip">B2B,B2C혜택 및 오퍼 설계</span>
+<span class="feat-chip">전사 크로스펑셔널 리딩</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">최대 매출 주간 달성</div><div class="l">현재까지도 기록 유지 중</div></div>
+<div class="impact-stat"><div class="v">연 100건+</div><div class="l">온사이트 기획전 · 프로모션 리딩</div></div>
+<div class="impact-stat"><div class="v">두 자릿수 상승</div><div class="l">Weekly 매출 YoY(%)</div></div>
+<div class="impact-stat"><div class="v">PV x3~3.5</div><div class="l">평시 트래픽 대비</div></div>
+<div class="impact-stat"><div class="v">+34.8%</div><div class="l">이전 기간 이탈 한 유저 복귀율</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1661/1455;">
+<div class="placeholder"><span class="icon">🖼</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-babinewyear.png</span></span></div>
+<img alt="바비뉴이어 프로모션 성과 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_7.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">Why</div>
+<p>성형/뷰티 시장 특성상 1월은 연간 사업 목표 달성을 좌우하는 골든타임입니다. 전사 리소스가 결집된 압도적 프로모션이 필요하다는 아젠다에 따라 CRM·그로스·브랜드·코어 프로덕트·영업/운영 전략 전반을 기획했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Action</div>
+<p>퍼포먼스팀과 협의해 사전 마케팅(메타 알림신청 캠페인, 앱 내 사전 알림)으로 초기 전환을 선점하고, 바비뉴이어 혜택을 소재로 Braze 발송량을 최대화했습니다. 특히 앱 삭제 가능성이 있는 이탈 유저를 위해 카카오톡 발송 비중을 전략적으로 확대해 복귀 트리거로 설계했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Impact</div>
+<p>1월 성수기 반등에 성공, 프로모션 2주간 바비톡 역대 최고 매출 주간을 기록했습니다. 이 기록은 현재도 유지 중이며, 관련 성과를 인정 받아 전사 타운홀 발표 및 우수 인재 포상을 받기도 하였습니다. 이러한 전사 규모의 빅 프로모션 외에도 연평균 100건 이상의 온사이트 기획전·프로모션을 기획하고 운영하며, CRM팀이 메시지 발송 조직을 넘어 매출 그로스와 직접 맞닿은 팀으로 자리 잡을 수 있도록 했습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">ONSITE PROMOTION / CRM AXIS</span>
+<h3>상시 온사이트 기획전·프로모션의 기획·운영부터 CRM까지 담당</h3>
+<div class="case-sub">프로모션의 기획·운영 자체를 리딩하는 동시에, 그 안에서 CRM이 담당할 목표를 정의하고 채널 간 역할 분담과 고객당 커뮤니케이션 총량을 조율했습니다</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">연 100건+ 기획전·프로모션</span>
+<span class="feat-chip">프로모션 기획·운영 리딩</span>
+<span class="feat-chip">CRM 목표 정의</span>
+<span class="feat-chip">채널 간 역할 분담</span>
+<span class="feat-chip">오퍼·재고·운영 조율</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">연 100건+</div><div class="l">온사이트 기획전·프로모션 리딩</div></div>
+<div class="impact-stat"><div class="v">프로모션 CRM</div><div class="l">목표 정의·채널 배분·피로도 관리</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:1661/1035;">
+<div class="placeholder"><span class="icon">🗂</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-onsite-promotion.png</span></span></div>
+<img alt="온사이트 기획전·프로모션 스크린샷" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_onsite+crm.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">역할</div>
+<p>바비뉴이어 같은 전사 규모 프로모션 외에도 연평균 100건 이상의 온사이트 기획전·프로모션을 직접 기획·운영했습니다. 프로모션 자체의 기획과 운영을 리딩하는 동시에, 각 프로모션에서 CRM이 책임질 목표(전환·재방문·복귀 등)를 정의하고 퍼포먼스·브랜드 등 다른 채널과의 역할을 나눠 고객당 커뮤니케이션 총량이 과하지 않도록 배분했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">협업</div>
+<p>세일즈·운영팀과 협업해 오퍼 조건과 재고·운영 리소스를 조율하고, 프로모션 임팩트가 전사 매출 지표로 이어지도록 설계했습니다. CRM이 프로모션의 한 축을 상시 책임지는 구조로 운영했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">결과</div>
+<p>대형 프로모션에서 CRM이 발송 조직을 넘어 매출 목표를 함께 책임지는 축으로 자리 잡았고, 프로모션 성과를 전사 지표와 직접 연결해 관리할 수 있게 되었습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+<div class="case">
+<div class="case-top">
+<div>
+<span class="case-tag">DATA-DRIVEN DECISION</span>
+<h3>LTV·코호트 분석 기반 유저향 리워드(쿠폰·포인트) 오퍼 전략 최적화</h3>
+<div class="case-sub">월 최대 1억 원 규모의 혜택 비용을 설계·운영하고, 예산 증액 의사결정까지 데이터로 뒷받침했습니다</div>
+</div>
+</div>
+<div class="feat-row">
+<span class="feat-chip">Webhook (쿠폰 발급 API)</span>
+<span class="feat-chip">LTV·코호트 분석</span>
+<span class="feat-chip">예산 최적화 및 의사결정</span>
+<span class="feat-chip">SQL(MySQL) 세그먼트 분석</span>
+<span class="feat-chip">Power-law 민감도 시뮬레이션</span>
+</div><div class="impact-row">
+<div class="impact-stat"><div class="v">월 최대 1억원</div><div class="l">유저향 혜택 예산 설계 · ROI 트래킹</div></div>
+<div class="impact-stat"><div class="v">200~400%</div><div class="l">주요 프로모션별 ROI 범위 (CPC 매출 기준)</div></div>
+<div class="impact-stat"><div class="v">약 +200%</div><div class="l">발급군 vs 미발급군 인당 매출</div></div>
+<div class="impact-stat"><div class="v">AB180 CS Hub</div><div class="l">우수 사례 아티클 발행</div></div>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="shot-frame shot-auto" style="--shot-ratio:16/9;">
+<div class="placeholder"><span class="icon">🖼</span><span class="cap">이미지 준비 중 · <span class="fn">assets/case-coupon-webhook.png</span></span></div>
+<img alt="쿠폰 웹훅 A/B 테스트 및 증액 시뮬레이션 화면" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_6.png"/>
+</div><div class="case-body">
+<div class="case-col">
+<div class="col-label">Why</div>
+<p>쿠폰·포인트는 구매를 즉각적으로 유인하는 수단이지만, 동시에 실제 비용이 발생하는 영역입니다. 시스템 도입 초기에는 어떤 조건 조합이 효과적인지 판단할 기준이 없었고, a/b테스트를 할 수 있는 인프라도 없었습니다. 또한 발급 규모를 확대하자는 이후 논의가 이어졌을 때도, 확대가 실제 매출 증분으로 이어지는지에 대한 근거가 필요했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Action</div>
+<p>먼저 쿠폰 발급 API 기반의 Braze Webhook 캠페인을 설계해, 할인액·최소 주문 금액·유효 기간의 조합을 순차 A/B 테스트로 검증하고, 사용률과 ROI를 기준으로 최적 조건을 좁혀 나갔습니다. 이어 예산 증액을 결정하기 위해 발급·결제 여부 기준 5개 세그먼트를 나눠 인당 누적 매출(LTV 관점의 CPV)을 비교했고, 이 결과를 바탕으로 담당 데이터 분석가와 함께 시뮬레이션을 설계했습니다.</p>
+</div>
+<div class="case-col">
+<div class="col-label">Impact</div>
+<p>마케터가 원하는 타겟에 자유롭게 쿠폰을 발급하고 A/B테스팅할 수 있는 체계를 구현했고, 도출한 최적 조합으로 사용률과 ROI를 함께 개선했습니다. 예산 증액 역시 감이 아닌 세그먼트 비교와 시나리오 분석을 근거로 설득해, 혜택 설계 전반이 데이터 기반 의사결정 프로세스로 자리 잡도록 했습니다.</p>
+</div>
+</div></details>
+
+
+</div>
+</section><section class="wrap co-k" id="k2">
+<div class="sec-head">
+<div class="sec-label">카카오스타일 03.</div>
+<h2 class="sec-title">프로모션·혜택·멤버십 설계와 MD·세일즈 협업으로 만든 '살아 있는 커머스'</h2>
+<p class="sec-sub">입사 2주 만인 10/19부터 연중 최대 프로모션인 블랙프라이데이와 이어지는 홀리데이를 직접 설계·주도했고, 물류·세일즈·마케팅·제품 조직과의 전사 협업을 리딩했습니다. 시즌 빅프로모션과 상시 기획전, 혜택·멤버십 구조를 설계해 AOV·매출·구매 전환율을 끌어올렸습니다. MD·세일즈와 함께 히어로 SKU와 큐레이션 기획전을 전략적으로 운영하며, 매주 새로운 이야기가 있는 커머스로 보이도록 전시를 꾸렸습니다.</p>
+</div>
+<div class="kpi-grid">
+<div class="kpi"><div class="num">+365<small>%</small></div><div class="label">블프 기간 매출</div><div class="ctx">10/19~11/30 · 직전 동기간 대비</div></div>
+<div class="kpi"><div class="num">+1.0<small>%p</small></div><div class="label">구매 전환율</div><div class="ctx">세션 −25%에도 전환으로 견인</div></div>
+<div class="kpi"><div class="num">+9.1<small>%</small></div><div class="label">AOV</div><div class="ctx">혜택 허들 설계</div></div>
+<div class="kpi"><div class="num">+646<small>%</small></div><div class="label">재구매자</div><div class="ctx">신규 구매자 +280% · 주문 +327%</div></div>
+</div>
+<div class="case">
+<div class="case-top"><div>
+<span class="case-tag">PROMOTION · BENEFIT · MEMBERSHIP</span>
+<h3>혜택이 멤버십과 객단가로 돌아오도록 — 프로모션 구조 설계</h3>
+<div class="case-sub">입사 직후부터 블랙프라이데이·홀리데이를 직접 주도하며, 할인 비용이 멤버 획득과 AOV 상승으로 이어지게 설계했습니다</div>
+</div></div>
+<div class="feat-row">
+<span class="feat-chip">블프·홀리데이 E2E 주도</span>
+<span class="feat-chip">물류·세일즈·마케팅·제품 협업 리딩</span>
+<span class="feat-chip">멤버십 전용 단계별 코드</span>
+<span class="feat-chip">Free Gift 허들</span>
+<span class="feat-chip">연간 프로모션 캘린더</span>
+</div>
+<div class="shot-frame shot-auto" style="--shot-ratio:1138/506;">
+<div class="placeholder"><span class="icon">🛍️</span><span class="cap">이미지 준비 중 · <span class="fn">assets/portfolio_kakao2.png</span></span></div>
+<img alt="PIYONNA 블랙프라이데이 소재" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_kakao2.png"/>
+</div>
+<div class="shot-frame shot-auto" style="--shot-ratio:1138/506;">
+<div class="placeholder"><span class="icon">🎁</span><span class="cap">이미지 준비 중 · <span class="fn">assets/portfolio_kakao3.png</span></span></div>
+<img alt="PIYONNA 홀리데이 소재" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_kakao3.png"/>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="case-body">
+<div class="case-col"><div class="col-label">Why</div>
+<p>할인은 매출을 즉각 끌어올리지만 비용이 큽니다. 할인이 단발성 매출에 그치지 않고 멤버십 가입과 객단가 상승으로 이어지는 구조가 필요했습니다.</p></div>
+<div class="case-col"><div class="col-label">Action</div>
+<p>메인 할인은 멤버십 전용으로 몰고, 구매 금액 구간별 단계 코드와 Free Gift를 같은 첫 허들에 묶어 장바구니를 키우도록 설계했습니다. 지난 프로모션의 코드 사용 데이터로 허들을 다시 잡고, 빅프로모션 월과 상시 프로모션을 나눈 연간 캘린더를 경영계획에 반영했습니다.</p></div>
+<div class="case-col"><div class="col-label">Impact</div>
+<p>블프 기간 매출이 직전 동기간 대비 +365% 늘었습니다. 세션은 25% 줄었지만 구매 전환율이 +1.0%p 오르고 AOV도 9.1% 상승해, 트래픽이 아닌 전환과 객단가로 만든 성장이었습니다. 할인이 곧 멤버 획득 채널이 되는 구조도 함께 자리 잡았습니다.</p></div>
+</div></details>
+</div>
+<div class="case">
+<div class="case-top"><div>
+<span class="case-tag">MERCHANDISING · CURATION</span>
+<h3>MD·세일즈와 함께 운영한 히어로 SKU·큐레이션 기획전</h3>
+<div class="case-sub">상품 구색을 트렌드에 맞춰 빠르게 바꾸고, 매주 새로운 테마로 전시를 갱신해 사이트가 살아 움직이는 커머스로 보이게 했습니다</div>
+</div></div>
+<div class="feat-row">
+<span class="feat-chip">히어로 SKU 선정</span>
+<span class="feat-chip">인디브랜드 부스팅</span>
+<span class="feat-chip">셀럽 바이럴 기획전</span>
+<span class="feat-chip">주목할 브랜드 주간 배너</span>
+<span class="feat-chip">메인·GNB·퀵메뉴 전시</span>
+</div>
+<div class="shot-frame shot-auto" style="--shot-ratio:1138/506;">
+<div class="placeholder"><span class="icon">✨</span><span class="cap">이미지 준비 중 · <span class="fn">assets/portfolio_kakao4.png</span></span></div>
+<img alt="PIYONNA 큐레이션 기획전" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_kakao4.png"/>
+</div>
+<details class="more"><summary><span class="o">자세히 보기 — 배경·실행·결과</span><span class="c">접기</span></summary><div class="case-body">
+<div class="case-col"><div class="col-label">협업</div>
+<p>세일즈와 매주 상품 싱크를 맞추며 트렌드로 올라오는 상품을 빠르게 추가하고 노출을 키웠습니다. 프로모션마다 메인 상품·카테고리·기획상품을 함께 정해 히어로 SKU를 중심으로 전시를 구성했습니다.</p></div>
+<div class="case-col"><div class="col-label">큐레이션</div>
+<p>인디브랜드 부스팅(성분·피부고민 USP 가설 테스트), 셀럽 추천 바이럴 코스메틱 기획전, 주 단위로 브랜드를 바꿔 보여주는 '주목할 브랜드' 배너 등 테마형 기획전을 직접 기획했습니다.</p></div>
+<div class="case-col"><div class="col-label">전시 운영</div>
+<p>프로모션 메인 페이지, GNB 메뉴, 배너, 퀵메뉴 등 온사이트 지면을 운영하고, 필요한 기능은 제품팀에 직접 개발을 요청해 함께 반영했습니다.</p></div>
+</div></details>
+</div>
+</section><section class="wrap co-b" id="product">
+<div class="sec-head">
+<div class="sec-label">바비톡 06.</div>
+<h2 class="sec-title">CRM 관련 프로덕트 피처 제안 및 공동 개발</h2>
+<p class="sec-sub">CRM은 메시지를 발송하는 것으로 끝나지 않는다고 생각합니다. 메시지가 유저에게 닿기까지의 전 과정에서 병목이 보이면 프로덕트에 기능을 직접 제안하고, 기획과 개발 과정에 실무자로 참여했습니다. 아래는 그중 대표적인 네 가지입니다.</p>
+</div>
+<details class="more"><summary><span class="o">대표 피처 4개 보기</span><span class="c">접기</span></summary><div class="pm-grid">
+<div class="pm-card">
+<div class="shot-frame shot-auto" style="--shot-ratio:1301/1035;">
+<div class="placeholder"><span class="icon">🔔</span><span class="cap">이미지 준비 중 · <span class="fn">assets/pm-optin-onboarding.png</span></span></div>
+<img alt="알림 동의 온보딩 플로우" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_8.png"/>
+</div>
+<div class="pm-role">직접 조사·분석 → PO 협업 기획</div>
+<h3>마케팅 수신동의 플로우 개선</h3>
+<p>알림 동의율은 CRM이 도달할 수 있는 유저 모수의 상한을 결정하는 핵심 지표입니다. 기존에는 헤드쿼터 정보보안팀의 의견만을 근거로 비효율적인 방식으로 수신동의를 받고 있었는데, 이 방식이 정말 필요한지 확인하기 위해 개인정보보호포탈에 직접 질의해 규제 해석을 확인했습니다. 이를 근거로 PO와 함께 온보딩 플로우의 노출 시점·화면 구성·문구를 재설계했고, 개선안이 다음 앱 버전에 반영되어 마케팅 수신동의율이 상승했습니다.</p>
+</div>
+<div class="pm-card">
+<div class="shot-frame shot-auto" style="--shot-ratio:1661/805;">
+<div class="placeholder"><span class="icon">🎯</span><span class="cap">이미지 준비 중 · <span class="fn">assets/pm-targeting-banner.png</span></span></div>
+<img alt="앱 내 타겟팅 배너 지면" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_9.png"/>
+</div>
+<div class="pm-role">기획 발제 · 개발 협업</div>
+<h3>앱 내 타겟팅 배너 지면 구축</h3>
+<p>마케터가 Braze 콘솔을 일종의 타겟팅 인프라로 활용, 원하는 타겟에게 맞춤 형 배너를 노출할 수 있도록 배너 지면과 관련 API의 기획에 참여했습니다. 그 결과 개발 리소스 없이 관심사 기반 맞춤 배너를 운영할 수 있게 되었고, 해당 구조는 AB180 CS Hub에 우수 사례로 소개되었습니다.</p>
+</div>
+<div class="pm-card">
+<div class="shot-frame shot-auto" style="--shot-ratio:1661/755;">
+<div class="placeholder"><span class="icon">🔗</span><span class="cap">이미지 준비 중 · <span class="fn">assets/pm-dynamic-deeplink.png</span></span></div>
+<img alt="추천 딥링크 동적 페이지" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_10.png"/>
+</div>
+<div class="pm-role">기획 발제 · 개발 협업</div>
+<h3>개인화 추천 딥링크 구조 설계</h3>
+<p>특정 파라미터 값을 붙이면 해당 조건에 맞는 데이터가 내려와 동적 페이지가 생성되는 딥링크 구조를 제안하고 함께 만들었습니다. 개인화된 메시지가 개인화된 랜딩까지 끊기지 않고 이어지도록 하여, 추천 결과를 유저에게 그대로 전달할 수 있는 기반을 마련했습니다.</p>
+</div>
+<div class="pm-card">
+<div class="shot-frame shot-auto" style="--shot-ratio:1661/755;">
+<div class="placeholder"><span class="icon">📥</span><span class="cap">이미지 준비 중 · <span class="fn">assets/pm-inbox.png</span></span></div>
+<img alt="앱 알림함 기능" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_11.png"/>
+</div>
+<div class="pm-role">기획 발제 · 개발 협업</div>
+<h3>앱 알림함 기능 개발</h3>
+<p>발송 시점에 확인하지 못한 Braze push 메시지가 그대로 휘발되는 문제가 있었습니다. 메시지가 알림함에 적재되어 유저가 원할 때 다시 열람할 수 있도록 알림함 적재 API 기획과 개발 과정에 참여했고, 해당 API를 Braze Webhook 캠페인을 통해 요청하는 방식으로 알림함을 구현했습니다. 이를 통해 캠페인 한 건당 유효 노출 기간을 늘렸습니다.</p>
+</div>
+</div></details>
+<p class="pm-note">이 외에도 포인트 래플 응모를 비롯한 유저 보상 기능, 키워드 알림 기능 등 다수의 기능 기획과 개발에 참여했습니다. CRM 관점에서 필요한 기능을 먼저 제안하고 유관 부서를 설득해 실행까지 이어가는 방식으로 일해 왔습니다.</p>
+</section><section class="wrap" id="collab">
+<div class="sec-head">
+<div class="sec-label">일하는 방식</div>
+<h2 class="sec-title">실제로 이렇게 일했습니다</h2>
+<p class="sec-sub">성과 지표만으로는 담기 어려운 부분이라, 실제 사내 협업 기록을 그대로 가져왔습니다. 여러 조직과 어떤 방식으로 커뮤니케이션하고 협업을 진행했는지 확인하실 수 있습니다.</p>
+</div>
+<details class="more"><summary><span class="o">실제 협업 기록 4건 보기</span><span class="c">접기</span></summary><div class="ev-grid">
+<div class="ev-item">
+<div class="shot-frame shot-auto" style="--shot-ratio:661/775;">
+<div class="placeholder"><span class="icon">💬</span><span class="cap">이미지 준비 중 · <span class="fn">assets/work-slack-01.png</span></span></div>
+<img alt="협업 기록 1" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_13.png"/>
+</div>
+<div class="ev-label">// CASE 01</div>
+<h4>정확한 사람에게, 정확한 요청을 — 엔지니어와 함께 일하는 법</h4>
+<p>누구에게 무엇을 요청해야 하는지 정확히 판단하고, 엔지니어와 기술적 맥락을 함께 짚어가며 논의했습니다. 요청은 후속 조치까지 스스로 챙겨 실행으로 연결시켰습니다.</p>
+</div>
+<div class="ev-item">
+<div class="shot-frame shot-auto" style="--shot-ratio:761/555;">
+<div class="placeholder"><span class="icon">💬</span><span class="cap">이미지 준비 중 · <span class="fn">assets/work-slack-02.png</span></span></div>
+<img alt="협업 기록 2" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_14.png"/>
+</div>
+<div class="ev-label">// CASE 02</div>
+<h4>당연해 보이는 것도 끝까지 확인하고 넘어갑니다</h4>
+<p>그동안 헤드쿼터 정보보안팀의 의견만을 근거로, 마케팅 수신 동의를 비효율적인 방식으로 받고 있었습니다. 이 방식을 계속 고수해야 하는지 확인하기 위해 직접 개인정보보호포탈에 문의했고, 그럴 필요가 없다는 답변을 받았습니다. 이를 근거로 UX를 개선해 마케팅 수신 동의율을 높이는 데 성공했습니다.</p>
+</div>
+<div class="ev-item">
+<div class="shot-frame shot-auto" style="--shot-ratio:661/775;">
+<div class="placeholder"><span class="icon">💬</span><span class="cap">이미지 준비 중 · <span class="fn">assets/work-slack-03.png</span></span></div>
+<img alt="협업 기록 3" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_16.png"/>
+</div>
+<div class="ev-label">// CASE 03</div>
+<h4>비즈니스 지표를 가장 먼저, 가장 자주 들여다보는 습관</h4>
+<p>매출이나 전환 지표에서 평소와 다른 흐름이 보이면 먼저 확인하고, 필요하면 곧바로 유관 부서에 공유해 이슈를 라이징합니다. 원인이 데이터 쪽에 있을 가능성이 보이면 데이터팀을 직접 태그해 함께 검증합니다. 지표를 챙기는 일을 정기 보고 시점이 아니라 평소의 습관으로 가져갑니다.</p>
+</div>
+<div class="ev-item">
+<div class="shot-frame shot-auto" style="--shot-ratio:661/775;">
+<div class="placeholder"><span class="icon">💬</span><span class="cap">이미지 준비 중 · <span class="fn">assets/work-slack-04.png</span></span></div>
+<img alt="협업 기록 4" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'" src="assets/portfolio_17.png"/>
+</div>
+<div class="ev-label">// CASE 04</div>
+<h4>좋은 인사이트는 적극적인 커뮤니케이션에서</h4>
+<p>결제 지표의 변화를 볼 때도 숫자 자체보다 그 뒤에 어떤 요인이 있는지를 먼저 궁금해합니다. 마케팅 효과인지 지역·시즌 트렌드인지 가설을 세우고, 이를 확인하기 위해 조직을 가리지 않고 적극적으로 묻고 소통합니다. 정량 데이터만으로는 잡히지 않는 답까지 찾아낼 때 진짜 인사이트가 된다고 생각합니다.</p>
+</div>
+</div></details>
+<div class="collab-note">※ 사내 정보 보호를 위해 일부 내용은 가려서 첨부했습니다.</div>
+</section><section class="wrap" id="recognition">
+<div class="sec-head">
+<div class="sec-label">External Recognition</div>
+<h2 class="sec-title">대외 발행 · 연사 이력</h2>
+</div>
+<div class="ext-grid">
+<div class="ext-item">
+<div>
+<div class="t">Grow with Braze 2026 Seoul — 연사 참여</div>
+<div class="d">"AI 기반의 예측형 CRM" 주제로 재시술 예측 캠페인 사례 발표</div>
+</div>
+<a class="link" href="https://blog.ab180.co/posts/ai-crm-grow-with-braze-seoul-2026-part1" rel="noopener" target="_blank">현장 스케치 ↗</a>
+</div>
+<div class="ext-item">
+<div>
+<div class="t">패스트캠퍼스 "AI × CRM" 온라인 강의 런칭</div>
+<div class="d">Braze × Claude Code 기반 개인화 캠페인 실무 강의, n년차 CRM Lead 노하우 전수</div>
+</div>
+<a class="link" href="https://fastcampus.co.kr/mktg_online_AiBraze" rel="noopener" target="_blank">자세히 보기 ↗</a>
+</div>
+<div class="ext-item">
+<div>
+<div class="t">패스트캠퍼스 "CRM Lead와 해결하는 3대 난제" 라이브 세미나</div>
+<div class="d">캠페인 구조화부터 실험 이터레이션 루프까지 (2026.08.27)</div>
+</div>
+<a class="link" href="https://fastcampus.co.kr/event_online_aicrm" rel="noopener" target="_blank">자세히 보기 ↗</a>
+</div>
+<div class="ext-item">
+<div>
+<div class="t">AB180 CS Hub — 자체 AI 예측 모델 기반 초개인화 카카오톡 캠페인</div>
+<div class="d">AI를 CRM의 타겟팅 인프라로 활용한 사례 소개</div>
+</div>
+<a class="link" href="https://cshub.ab180.co/ko/case-studies/braze_ai-campaign_babitalk" rel="noopener" target="_blank">cshub.ab180.co ↗</a>
+</div>
+<div class="ext-item">
+<div>
+<div class="t">AB180 CS Hub — Webhook 기반 맞춤형 배너 A/B 테스트</div>
+<div class="d">개발 리소스 없이 마케터가 직접 실험하는 개인화 배너 운영 구조</div>
+</div>
+<a class="link" href="https://cshub.ab180.co/ko/case-studies/braze-webhook-banner" rel="noopener" target="_blank">cshub.ab180.co ↗</a>
+</div>
+<div class="ext-item">
+<div>
+<div class="t">AB180 CS Hub — 쿠폰 조건 최적화를 위한 Webhook A/B 테스트</div>
+<div class="d">'쿠폰 황금비율' 발굴 인터뷰 (CRM 팀장 인터뷰 수록)</div>
+</div>
+<a class="link" href="https://cshub.ab180.co/ko/case-studies/braze-webhook-babitalk-coupon" rel="noopener" target="_blank">cshub.ab180.co ↗</a>
+</div>
+</div>
+</section><section class="wrap" id="career">
+<div class="sec-head">
+<div class="sec-label">Career</div>
+<h2 class="sec-title">경력 타임라인</h2>
+</div>
+<div class="tl">
+<div class="tl-item">
+<div class="period">2026.10 – 재직 중</div>
+<div class="org">카카오스타일 (글로벌뷰티 PIYONNA)</div>
+<div class="role">Global CRM &amp; On-site Marketer</div>
+<ul>
+<li>유럽 대상 신사업 커머스의 CRM 설계 및 운영(Klaviyo 사용) — 구독자·멤버십 그로스, CAC를 낮추는 첫구매 딜 설계</li>
+<li>입사 2주 만에 블프·홀리데이 빅프로모션 직접 설계·주도 — 블프 기간 매출 +365%, CVR +1.0%p, AOV +9.1%</li>
+<li>이메일 기여 매출 +849%, 멤버십 회원 11.6배, 이메일 구독자 2.4배 · MD·세일즈와 히어로 SKU·큐레이션 기획전 운영</li>
+<li>Claude에 aside·Shopify·Figma·Klaviyo를 연결해 제작부터 라이브 반영·현지화·성과 모니터링까지 자동화</li>
+</ul>
+</div>
+<div class="tl-item">
+<div class="period">2023.02 – 2026.05 (3년 4개월)</div>
+<div class="org">바비톡</div>
+<div class="role">CRM Team Lead · Lead</div>
+<ul>
+<li>유저 Lifecycle(획득·유지·재활성화·구매빈도) 기반 CRM 전략 수립 및 End-to-End 리딩, CRM 활동을 매출·리텐션 KPI로 연결, 6인 규모 팀 리드</li>
+<li>AI/ML 모델링 기반 초개인화 타겟팅 캠페인으로 확장, Grow with Braze 2026 연사 참여</li>
+<li>온사이트 전사 프로모션·기획전 기획/운영, 뷰티·의료뷰티 브랜드 B2B 제휴 리딩</li>
+</ul>
+</div>
+<div class="tl-item">
+<div class="period">2021.08 – 2022.12 (1년 5개월)</div>
+<div class="org">하얀마인드 (RedKiwi)</div>
+<div class="role">Marketing Team Lead · Lead — CRM/그로스 4–5인 팀 리드</div>
+<ul>
+<li>구독형 EduTech 앱, 일본/대만/한국/베트남/영미권 다국가 진출 전략 수립 및 실행 (영어 기반 업무)</li>
+<li>앱스토어 Education Free 카테고리 일본 2위, 대만 4위, 한국 7위 달성 · 270만+ 글로벌 사용자</li>
+<li>Meta/Google 페이드 광고 운영 및 국가별 현지화 전략으로 CAC 지속 절감</li>
+<li>Braze 초기 세팅 및 유저 여정별 캠페인/캔버스 설계, ATT 동의 A/B 테스트로 동의율 +14%p 개선</li>
+<li>AARRR 퍼널 분석 및 다국가 ASO/SEO 최적화로 지속적 전환율 개선</li>
+</ul>
+</div>
+<div class="tl-item">
+<div class="period">2021.03 – 2021.06 (4개월)</div>
+<div class="org">코빗 (Korbit)</div>
+<div class="role">Performance Marketer</div>
+<ul>
+<li>페이스북/구글/카카오/네이버 등 광고 플랫폼 Self-serve 운영 및 예산 관리</li>
+<li>데이터 기반 가설-검증을 통한 UA 전략 수립, ASO/SEO 최적화</li>
+</ul>
+</div>
+<div class="tl-item">
+<div class="period">2020.01 – 2021.01 (1년 1개월)</div>
+<div class="org">설로인</div>
+<div class="role">Performance / Brand Marketer</div>
+<ul>
+<li>연매출 40배 성장 초기 멤버로 브랜딩 콘텐츠 기획, 연간 마케팅 예산 15억 집행</li>
+<li>0 to 13k SNS 채널 컨텐츠 운영 (8개월 소요)</li>
+</ul>
+</div>
+</div>
+</section><section class="wrap" id="skills">
+<div class="sec-head">
+<div class="sec-label">Skills</div>
+<h2 class="sec-title">툴 &amp; 언어</h2>
+</div>
+<div class="skill-grid">
+<span class="skill">Braze</span>
+<span class="skill">Klaviyo</span>
+<span class="skill">Shopify</span>
+<span class="skill">Amplitude</span>
+<span class="skill">SQL (MySQL)</span>
+<span class="skill">Google Analytics</span>
+<span class="skill">Google Tag Manager</span>
+<span class="skill">Figma</span>
+<span class="skill">Claude / Claude Code</span>
+<span class="skill">SEO/ASO</span>
+<span class="skill">GoogleAds/Meta/Kakao/NSA</span>
+<span class="skill">일본어 (일상 회화)</span>
+<span class="skill">영어 (유창)</span>
+<span class="skill">프랑스어 (유창)</span>
+</div>
+</section><footer>
+<div class="wrap">
+<div class="name">박찬희</div>
+<div class="contact">chanhuipark94@gmail.com · 010-3175-6481 · <a href="https://kr.linkedin.com/in/chanhui-park-074237261" rel="noopener" target="_blank">LinkedIn</a></div>
+<div class="fine">CRM을 Growth Engine으로, 고객 Lifecycle 최적화로 리텐션과 매출 그로스를 만듭니다.</div>
+</div>
+</footer>
+</div>
+<aside aria-label="요약" class="rail">
+<h5>Highlights</h5>
+<ul class="rail-list">
+<li><span class="ic c3">★</span><div><div class="t">Grow with Braze 2026 Seoul 연사</div><div class="s">AI 기반의 예측형 CRM</div></div></li>
+<li><span class="ic c1">▶</span><div><div class="t">패스트캠퍼스 AI × CRM 강의</div><div class="s">온라인 강의 런칭</div></div></li>
+<li><span class="ic c2">✎</span><div><div class="t">AB180 CS Hub 우수 사례 3회</div><div class="s">Braze Customer Success Paper</div></div></li>
+<li><span class="ic c4">◎</span><div><div class="t">CRM Lead 라이브 세미나</div><div class="s">2026.08.27 · 패스트캠퍼스</div></div></li>
+</ul>
+<h5>Career</h5>
+<ul class="rail-list acts">
+<li><span class="ic c3">K</span><div><div class="t">카카오스타일 · PIYONNA</div><div class="s">2026.10 – 재직 중</div></div></li>
+<li><span class="ic c1">B</span><div><div class="t">바비톡 · CRM Team Lead</div><div class="s">2023.02 – 2026.05</div></div></li>
+<li><span class="ic c2">R</span><div><div class="t">하얀마인드 · Marketing Lead</div><div class="s">2021.08 – 2022.12</div></div></li>
+<li><span class="ic c4">C</span><div><div class="t">코빗 · Performance</div><div class="s">2021.03 – 2021.06</div></div></li>
+<li><span class="ic c2">S</span><div><div class="t">설로인 · Perf/Brand</div><div class="s">2020.01 – 2021.01</div></div></li>
+</ul>
+<h5>Contact</h5>
+<ul class="rail-list">
+<li><span class="ic c1">@</span><div><div class="t"><a href="mailto:chanhuipark94@gmail.com">chanhuipark94@gmail.com</a></div></div></li>
+<li><span class="ic c2">☎</span><div><div class="t">010-3175-6481</div></div></li>
+<li><span class="ic c3">in</span><div><div class="t"><a href="https://kr.linkedin.com/in/chanhui-park-074237261" rel="noopener" target="_blank">LinkedIn ↗</a></div></div></li>
+</ul>
+</aside>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var crumb=document.getElementById('crumb-now');
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var el=document.getElementById(id);if(el)map[id]={a:a,el:el};});
+  if(!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var m=map[e.target.id];if(!m)return;
+    links.forEach(function(l){l.classList.remove('active');});m.a.classList.add('active');crumb.textContent=m.a.textContent;}});},
+    {rootMargin:'-80px 0px -65% 0px'});
+  Object.keys(map).forEach(function(k){io.observe(map[k].el);});
+})();
+</script>
+</body>
+</html>
